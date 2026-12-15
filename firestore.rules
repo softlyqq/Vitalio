@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// ============================================================================
+// Vitalio · Правила безпеки Cloud Firestore
+// Вставте цей файл у Firebase Console → Firestore Database → Rules → Publish
+//
+// Принцип: кожен користувач має повний доступ ЛИШЕ до власних документів
+// у гілці /users/{userId}/** (ізоляція даних між акаунтами).
+// ============================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /days/{dateId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /weights/{dateId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /foods/{foodId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /combos/{comboId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // За замовчуванням усі інші колекції заблоковані.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

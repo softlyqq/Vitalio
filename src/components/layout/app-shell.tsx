@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { BottomNav } from "@/components/layout/bottom-nav";
@@ -16,6 +17,9 @@ import {
   OnboardingGateScreen,
   WELCOME_STORAGE_KEY,
 } from "@/features/onboarding/onboarding-gate-screen";
+import { isFirebaseConfigured } from "@/lib/firebase";
+import { setActiveFirebaseUser } from "@/services";
+import { subscribeAuthState } from "@/services/auth/firebase-auth";
 import { pathToTab, useUiStore } from "@/stores/ui-store";
 
 const emptySubscribe = () => () => {};
@@ -34,16 +38,41 @@ function useIsHydrated() {
  */
 export function AppShell({ children }: { children?: ReactNode }) {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const isHydrated = useIsHydrated();
 
   const activeTab = useUiStore((state) => state.activeTab);
   const setActiveTab = useUiStore((state) => state.setActiveTab);
   const setAuthEmail = useUiStore((state) => state.setAuthEmail);
+  const setAuthUid = useUiStore((state) => state.setAuthUid);
   const onboardingGateOpen = useUiStore((state) => state.onboardingGateOpen);
   const openOnboardingGate = useUiStore((state) => state.openOnboardingGate);
   const closeOnboardingGate = useUiStore((state) => state.closeOnboardingGate);
 
   useEffect(() => {
+    if (isFirebaseConfigured()) {
+      const unsubscribe = subscribeAuthState((user) => {
+        setActiveFirebaseUser(user?.uid ?? null);
+        setAuthUid(user?.uid ?? null);
+        setAuthEmail(user?.email ?? null);
+        void queryClient.resetQueries();
+
+        if (user) {
+          try {
+            window.localStorage.setItem(WELCOME_STORAGE_KEY, "true");
+          } catch {
+            // Ігноруємо обмеження localStorage
+          }
+        } else {
+          const hasSeen = window.localStorage.getItem(WELCOME_STORAGE_KEY);
+          if (!hasSeen) {
+            openOnboardingGate();
+          }
+        }
+      });
+      return unsubscribe;
+    }
+
     const savedEmail = readActiveEmail();
     if (savedEmail) {
       setAuthEmail(savedEmail);
@@ -52,7 +81,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
     if (!hasSeen && !savedEmail) {
       openOnboardingGate();
     }
-  }, [setAuthEmail, openOnboardingGate]);
+    return undefined;
+  }, [queryClient, setAuthEmail, setAuthUid, openOnboardingGate]);
 
   useEffect(() => {
     setActiveTab(pathToTab(pathname), false);

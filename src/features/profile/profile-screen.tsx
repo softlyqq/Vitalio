@@ -18,6 +18,7 @@ import {
   UserPlus,
   UserRound,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,8 @@ import { useClearAllDiary, useResetDemo } from "@/hooks/use-diary";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { ACTIVITY_FACTOR, calculateTargets } from "@/lib/nutrition";
+import { setActiveFirebaseUser } from "@/services";
+import { signOutFirebase } from "@/services/auth/firebase-auth";
 import { useUiStore } from "@/stores/ui-store";
 import type { ActivityLevel, DailyTargets, GoalType, Sex, UserProfile } from "@/types/domain";
 
@@ -215,6 +218,7 @@ export function ProfileScreen() {
 
 function ProfileForm({ initial }: { initial: UserProfile }) {
   const t = useT();
+  const queryClient = useQueryClient();
   const updateProfile = useUpdateProfile();
   const resetDemo = useResetDemo();
   const clearAll = useClearAllDiary();
@@ -223,7 +227,9 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
   const openAuthModal = useUiStore((state) => state.openAuthModal);
   const openWelcomeModal = useUiStore((state) => state.openWelcomeModal);
   const authEmail = useUiStore((state) => state.authEmail);
+  const authUid = useUiStore((state) => state.authUid);
   const setAuthEmail = useUiStore((state) => state.setAuthEmail);
+  const setAuthUid = useUiStore((state) => state.setAuthUid);
   const pushToast = useUiStore((state) => state.pushToast);
 
   const [subTab, setSubTab] = useState<ProfileSubTab>("body");
@@ -364,8 +370,16 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
     pushToast("Експортовано резервну копію JSON");
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await signOutFirebase();
+    } catch {
+      // Ігноруємо помилки при локальному виході
+    }
+    setActiveFirebaseUser(null);
+    setAuthUid(null);
     setAuthEmail(null);
+    await queryClient.resetQueries();
     pushToast("Ви вийшли з облікового запису");
   };
 
@@ -890,9 +904,11 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
                   <div>
                     <p className="text-sm font-bold text-ink">{draftProfile.name}</p>
                     <p className="text-xs text-muted">
-                      {authEmail
-                        ? `Авторизовано: ${authEmail}`
-                        : `Локальний профіль (збережено акаунтів: ${storedAccounts.length})`}
+                      {authUid
+                        ? `☁️ Хмарний акаунт Firebase: ${authEmail ?? authUid.slice(0, 8)}`
+                        : authEmail
+                          ? `Авторизовано (локально): ${authEmail}`
+                          : `Гостьовий профіль (збережено локально: ${storedAccounts.length})`}
                     </p>
                   </div>
                 </div>

@@ -64,6 +64,7 @@ interface UiState {
   authModalOpen: boolean;
   authModalMode: AuthModalMode;
   authEmail: string | null;
+  authUid: string | null;
   toasts: Toast[];
   setActiveTab: (tab: AppTab, syncUrl?: boolean) => void;
   setDiarySubTab: (subTab: DiarySubTab) => void;
@@ -81,6 +82,7 @@ interface UiState {
   openAuthModal: (mode?: AuthModalMode) => void;
   closeAuthModal: () => void;
   setAuthEmail: (email: string | null) => void;
+  setAuthUid: (uid: string | null) => void;
   pushToast: (message: string) => void;
   dismissToast: (id: number) => void;
 }
@@ -114,6 +116,7 @@ export const useUiStore = create<UiState>((set) => ({
   authModalOpen: false,
   authModalMode: "register",
   authEmail: null,
+  authUid: null,
   toasts: [],
   setActiveTab: (tab, syncUrl = true) => {
     set({ activeTab: tab });
@@ -159,6 +162,7 @@ export const useUiStore = create<UiState>((set) => ({
       }
     }
   },
+  setAuthUid: (authUid) => set({ authUid }),
   pushToast: (message) =>
     set((state) => ({ toasts: [...state.toasts.slice(-2), { id: ++toastId, message }] })),
   dismissToast: (id) => set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) })),

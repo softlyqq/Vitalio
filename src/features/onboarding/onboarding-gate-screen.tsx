@@ -17,6 +17,7 @@ import {
   User,
   UserPlus,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Wordmark } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -26,7 +27,15 @@ import { SegmentedControl, type SegmentOption } from "@/components/ui/segmented-
 import { readActiveEmail, readStoredAccounts } from "@/features/auth/auth-sheet";
 import { useLogWeight, useProfile, useToday, useUpdateProfile } from "@/hooks/use-app-data";
 import { cn } from "@/lib/cn";
+import { isFirebaseConfigured } from "@/lib/firebase";
 import { calculateTargets } from "@/lib/nutrition";
+import { services, setActiveFirebaseUser } from "@/services";
+import {
+  formatFirebaseAuthError,
+  registerWithEmail,
+  signInWithEmail,
+  signInWithGoogle,
+} from "@/services/auth/firebase-auth";
 import { useUiStore } from "@/stores/ui-store";
 import type { ActivityLevel, GoalType, Sex, UserProfile } from "@/types/domain";
 
@@ -163,11 +172,13 @@ function saveAccount(email: string, password: string, profile: UserProfile): voi
 }
 
 export function OnboardingGateScreen({ onComplete }: { onComplete: () => void }) {
+  const queryClient = useQueryClient();
   const today = useToday();
   const { data: currentProfile } = useProfile();
   const updateProfile = useUpdateProfile();
   const logWeight = useLogWeight();
   const setAuthEmail = useUiStore((state) => state.setAuthEmail);
+  const setAuthUid = useUiStore((state) => state.setAuthUid);
   const pushToast = useUiStore((state) => state.pushToast);
 
   const authModalMode = useUiStore((state) => state.authModalMode);
@@ -175,6 +186,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
   const mode: ScreenMode = internalMode ?? (authModalMode === "login" ? "login" : "quiz");
   const setMode = (nextMode: ScreenMode) => setInternalMode(nextMode);
   const [step, setStep] = useState<QuizStep>(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Поля анкети
   const [goal, setGoal] = useState<GoalType>(currentProfile?.goal ?? "lose");
@@ -284,13 +296,38 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
     });
   };
 
-  const handleFinishQuiz = () => {
+  const handleFinishQuiz = async () => {
+    setErrorText(null);
     const finalName = name.trim() || "Друже";
     const finalProfile: UserProfile = { ...draftProfile, name: finalName };
+    const cleanEmail = email.trim();
 
-    if (email.trim() && email.includes("@")) {
-      saveAccount(email.trim(), password || "vitalio", finalProfile);
-      setAuthEmail(email.trim());
+    if (isFirebaseConfigured() && cleanEmail && cleanEmail.includes("@")) {
+      if (password.length < 6) {
+        setStep(5);
+        setErrorText("Для хмарного акаунта пароль має містити щонайменше 6 символів.");
+        return;
+      }
+      setIsSubmitting(true);
+      try {
+        const user = await registerWithEmail(cleanEmail, password, finalName);
+        setActiveFirebaseUser(user.uid);
+        setAuthUid(user.uid);
+        setAuthEmail(user.email);
+        await queryClient.resetQueries();
+        finishAndEnterApp(finalProfile);
+      } catch (err) {
+        setStep(5);
+        setErrorText(formatFirebaseAuthError(err));
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    if (cleanEmail && cleanEmail.includes("@")) {
+      saveAccount(cleanEmail, password || "vitalio", finalProfile);
+      setAuthEmail(cleanEmail);
     }
 
     finishAndEnterApp(finalProfile);
@@ -310,12 +347,45 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
     finishAndEnterApp(fallbackProfile);
   };
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const markOnboardingComplete = () => {
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(WELCOME_STORAGE_KEY, "true");
+      } catch {
+        // Ігноруємо помилки
+      }
+    }
+  };
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorText(null);
     const cleanEmail = loginEmail.trim().toLowerCase();
     if (!cleanEmail.includes("@")) {
       setErrorText("Введіть коректну адресу електронної пошти.");
+      return;
+    }
+
+    if (isFirebaseConfigured()) {
+      if (loginPassword.length < 6) {
+        setErrorText("Введіть пароль (щонайменше 6 символів).");
+        return;
+      }
+      setIsSubmitting(true);
+      try {
+        const user = await signInWithEmail(cleanEmail, loginPassword);
+        setActiveFirebaseUser(user.uid);
+        setAuthUid(user.uid);
+        setAuthEmail(user.email);
+        await queryClient.resetQueries();
+        markOnboardingComplete();
+        pushToast(`З поверненням${user.displayName ? `, ${user.displayName}` : ""}! Дані синхронізовано`);
+        onComplete();
+      } catch (err) {
+        setErrorText(formatFirebaseAuthError(err));
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
@@ -327,7 +397,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
       return;
     }
 
-    // Якщо новий акаунт при вході
+    // Якщо новий локальний акаунт (коли Firebase ще не підключений)
     const fallbackName = cleanEmail.split("@")[0] ?? "Користувач";
     const nextProfile: UserProfile = {
       ...draftProfile,
@@ -338,7 +408,38 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
     finishAndEnterApp(nextProfile);
   };
 
-  const handleOAuthQuick = (provider: "Google" | "Apple") => {
+  const handleOAuthQuick = async (provider: "Google" | "Apple") => {
+    setErrorText(null);
+    if (provider === "Google" && isFirebaseConfigured()) {
+      setIsSubmitting(true);
+      try {
+        const user = await signInWithGoogle();
+        setActiveFirebaseUser(user.uid);
+        setAuthUid(user.uid);
+        setAuthEmail(user.email);
+        await queryClient.resetQueries();
+
+        const existing = await services.profile.getProfile();
+        if (existing.name === "Користувач" && user.displayName) {
+          await services.profile.updateProfile({ ...existing, name: user.displayName });
+          await queryClient.resetQueries();
+        }
+        markOnboardingComplete();
+        pushToast(`Вітаємо, ${user.displayName ?? user.email ?? "Друже"}! Акаунт Google підключено`);
+        onComplete();
+      } catch (err) {
+        setErrorText(formatFirebaseAuthError(err));
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    if (provider === "Apple" && isFirebaseConfigured()) {
+      setErrorText("Вхід через Apple ID буде доступний після підключення Apple Developer у Firebase Console. Скористайтеся Google або Email.");
+      return;
+    }
+
     const demoEmail = provider === "Google" ? "user.vitalio@gmail.com" : "user@icloud.com";
     const nextProfile: UserProfile = {
       ...draftProfile,
@@ -857,10 +958,13 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                   <Button
                     variant="primary"
                     size="lg"
-                    onClick={handleFinishQuiz}
+                    disabled={isSubmitting}
+                    onClick={() => void handleFinishQuiz()}
                     className="w-full justify-center shadow-lg"
                   >
-                    <span>🚀 Відкрити мій щоденник Vitalio</span>
+                    <span>
+                      {isSubmitting ? "Зберігаємо акаунт..." : "🚀 Відкрити мій щоденник Vitalio"}
+                    </span>
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Button>
 
@@ -942,25 +1046,45 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                 </div>
               </label>
 
-              <Button type="submit" variant="primary" size="lg" className="mt-2 w-full justify-center">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={isSubmitting}
+                className="mt-2 w-full justify-center"
+              >
                 <LogIn className="size-4" aria-hidden="true" />
-                <span>Увійти в акаунт</span>
+                <span>{isSubmitting ? "Входимо..." : "Увійти в акаунт"}</span>
               </Button>
             </form>
 
             <div className="flex flex-col gap-2.5">
               <div className="relative my-2 text-center text-xs text-muted">
-                <span className="relative z-10 bg-canvas px-3 font-semibold">або швидкий тестовий вхід</span>
+                <span className="relative z-10 bg-canvas px-3 font-semibold">
+                  {isFirebaseConfigured() ? "або швидкий вхід через" : "або швидкий тестовий вхід"}
+                </span>
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-line" />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <Button variant="secondary" size="md" onClick={() => handleOAuthQuick("Google")} className="justify-center">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  disabled={isSubmitting}
+                  onClick={() => void handleOAuthQuick("Google")}
+                  className="justify-center"
+                >
                   <span>Google</span>
                 </Button>
-                <Button variant="secondary" size="md" onClick={() => handleOAuthQuick("Apple")} className="justify-center">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  disabled={isSubmitting}
+                  onClick={() => void handleOAuthQuick("Apple")}
+                  className="justify-center"
+                >
                   <span>Apple ID</span>
                 </Button>
               </div>
