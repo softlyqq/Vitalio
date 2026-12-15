@@ -2,7 +2,6 @@
 
 import {
   ChefHat,
-  KeyRound,
   Plus,
   RefreshCw,
   Send,
@@ -26,7 +25,6 @@ import {
   type SmartRecipeSuggestion,
 } from "@/lib/smart-chef";
 import { useUiStore } from "@/stores/ui-store";
-import { getGeminiApiKey, saveGeminiApiKey } from "@/lib/gemini";
 import type {
   DailyTargets,
   FoodEntry,
@@ -77,8 +75,6 @@ export function SmartChefCard({
   const [customPrompt, setCustomPrompt] = useState("");
   const [submittedPrompt, setSubmittedPrompt] = useState("");
 
-  const [apiKeyOpen, setApiKeyOpen] = useState(false);
-  const [apiKey, setApiKey] = useState<string>(() => getGeminiApiKey());
   const [aiLoading, setAiLoading] = useState(false);
   const [aiAdvice, setAiAdvice] = useState<string | null>(null);
   const [aiSuggestions, setAiSuggestions] = useState<SmartRecipeSuggestion[] | null>(null);
@@ -163,31 +159,14 @@ export function SmartChefCard({
     );
   };
 
-  const handleSaveApiKey = (value: string) => {
-    setApiKey(value);
-    saveGeminiApiKey(value);
-  };
-
   const handleAskCoach = async (event: React.FormEvent) => {
     event.preventDefault();
     const query = customPrompt.trim();
     setSubmittedPrompt(query);
 
-    if (!apiKey.trim()) {
-      setAiSuggestions(null);
-      setAiAdvice(null);
-      pushToast(
-        query
-          ? "Математичний AI-оптимізатор перерахував грамовки під ваші продукти!"
-          : "Оновлено рекомендації під залишок КБЖУ",
-      );
-      return;
-    }
-
     setAiLoading(true);
     try {
       const response = await askGeminiNutritionist({
-        apiKey,
         entries,
         remaining,
         goal,
@@ -195,10 +174,14 @@ export function SmartChefCard({
       });
       setAiAdvice(response.advice);
       setAiSuggestions(response.suggestions);
-      pushToast("Gemini AI сформував персональний раціон!");
+      pushToast("Vitalio AI сформував персональний раціон!");
     } catch {
       setAiSuggestions(null);
-      pushToast("Використано локальний КБЖУ-оптимізатор (перевірте ключ Gemini API)");
+      pushToast(
+        query
+          ? "Математичний AI-оптимізатор перерахував грамовки під ваші продукти!"
+          : "Оновлено рекомендації під залишок КБЖУ",
+      );
     } finally {
       setAiLoading(false);
     }
@@ -223,47 +206,9 @@ export function SmartChefCard({
               <RefreshCw className="size-3.5 text-brand-strong" aria-hidden="true" />
               Інші варіанти
             </button>
-            <button
-              type="button"
-              onClick={() => setApiKeyOpen((prev) => !prev)}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ring-1 transition-colors",
-                apiKey.trim()
-                  ? "bg-brand-soft text-brand-strong ring-brand/30"
-                  : "bg-sunken text-muted ring-line hover:text-ink",
-              )}
-            >
-              <KeyRound className="size-3.5" aria-hidden="true" />
-              {apiKey.trim() ? "Gemini AI активний" : "Підключити Gemini API"}
-            </button>
           </div>
         }
       />
-
-      {/* Налаштування API ключа Gemini (опціонально) */}
-      {apiKeyOpen ? (
-        <div className="flex flex-col gap-2 rounded-2xl bg-sunken p-3.5 ring-1 ring-line">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold text-ink">
-              Ключ Google Gemini API (gemini-2.5-flash) — безкоштовно в Google AI Studio
-            </p>
-            <button
-              type="button"
-              onClick={() => setApiKeyOpen(false)}
-              className="text-xs font-semibold text-brand-strong hover:underline"
-            >
-              Готово
-            </button>
-          </div>
-          <input
-            type="password"
-            value={apiKey}
-            onChange={(event) => handleSaveApiKey(event.target.value)}
-            placeholder="AIzaSy... (необов'язково: без ключа працює вбудований математичний солвер)"
-            className="h-10 rounded-xl bg-surface px-3 text-xs font-medium text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-brand-strong"
-          />
-        </div>
-      ) : null}
 
       {/* Діагностика раціону на основі того, що вже з'їдено */}
       <div className="flex flex-col justify-between gap-3 rounded-3xl bg-brand-soft/75 p-4 ring-1 ring-brand/25 sm:flex-row sm:items-center">

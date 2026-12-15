@@ -4,48 +4,6 @@ import { nutritionForGrams } from "@/lib/nutrition";
 import { createId } from "@/services/storage";
 import type { Food } from "@/types/domain";
 
-export const GEMINI_KEY_STORAGE = "vitalio:gemini-key:v1";
-const LEGACY_GEMINI_KEY_STORAGE = "vitalio:gemini-api-key";
-const GEMINI_MODEL = "gemini-2.5-flash";
-
-/**
- * Повертає активний Gemini API ключ:
- * 1) локально збережений ключ користувача;
- * 2) або змінну середовища `NEXT_PUBLIC_GEMINI_API_KEY` (якщо задана на хостингу).
- */
-export function getGeminiApiKey(): string {
-  if (typeof window !== "undefined") {
-    try {
-      const stored = window.localStorage.getItem(GEMINI_KEY_STORAGE)?.trim();
-      if (stored) return stored;
-      const legacy = window.localStorage.getItem(LEGACY_GEMINI_KEY_STORAGE)?.trim();
-      if (legacy) {
-        window.localStorage.setItem(GEMINI_KEY_STORAGE, legacy);
-        return legacy;
-      }
-    } catch {
-      // Ігноруємо обмеження localStorage
-    }
-  }
-  return (process.env.NEXT_PUBLIC_GEMINI_API_KEY ?? "").trim();
-}
-
-export function saveGeminiApiKey(key: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    const clean = key.trim();
-    if (clean) {
-      window.localStorage.setItem(GEMINI_KEY_STORAGE, clean);
-      window.localStorage.setItem(LEGACY_GEMINI_KEY_STORAGE, clean);
-    } else {
-      window.localStorage.removeItem(GEMINI_KEY_STORAGE);
-      window.localStorage.removeItem(LEGACY_GEMINI_KEY_STORAGE);
-    }
-  } catch {
-    // Ігноруємо обмеження localStorage
-  }
-}
-
 export interface GeminiMealAnalysisResult {
   summary: string;
   items: ParsedMealItem[];
@@ -73,17 +31,58 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Аналізує текстовий опис страви та/або фото тарілки через Google Gemini 2.5 Flash.
+ * Викликає серверний AI-проксі `/api/ai/generate` (Cloudflare Worker).
+ * Ключ Gemini зберігається лише на сервері та повністю прихований від користувачів.
+ */
+export async function callVitalioAi(body: {
+  contents: Array<Record<string, unknown>>;
+  generationConfig?: Record<string, unknown>;
+}): Promise<string> {
+  const response = await fetch("/api/ai/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    let serverError = "";
+    try {
+      const errJson = (await response.json()) as { error?: string | { message?: string } };
+      serverError =
+        typeof errJson.error === "string"
+          ? errJson.error
+          : (errJson.error?.message ?? "");
+    } catch {
+      // Ігноруємо помилку парсингу
+    }
+    if (response.status === 429) {
+      throw new Error("Зараз багато запитів до AI. Спробуйте через хвилину.");
+    }
+    throw new Error(serverError || `AI тимчасово недоступний (${response.status})`);
+  }
+
+  const json = (await response.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+  return rawText
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+}
+
+/**
+ * Аналізує текстовий опис страви та/або фото тарілки через вбудований серверний Gemini AI.
  * Вміє як підбирати точні продукти з каталогу Vitalio, так і оцінювати КБЖВ будь-яких
  * складних або ресторанних страв (борщ, суші, шаурма, випічка, етикетки).
  */
 export async function analyzeMealWithGemini(params: {
-  apiKey: string;
   text?: string;
   imageBase64?: string;
   mimeType?: string;
 }): Promise<GeminiMealAnalysisResult> {
-  const { apiKey, text, imageBase64, mimeType } = params;
+  const { text, imageBase64, mimeType } = params;
   const catalogHint = FOODS.slice(0, 70)
     .map((f) => `${f.id}:${f.name}`)
     .join(", ");
@@ -110,41 +109,13 @@ export async function analyzeMealWithGemini(params: {
     });
   }
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey.trim())}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.2,
-        },
-      }),
+  const cleaned = await callVitalioAi({
+    contents: [{ parts }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.2,
     },
-  );
-
-  if (!response.ok) {
-    const errText = await response.text().catch(() => "");
-    if (response.status === 400 || response.status === 403) {
-      throw new Error("Невірний або обмежений ключ Gemini API. Перевірте ключ у Google AI Studio.");
-    }
-    if (response.status === 429) {
-      throw new Error("Перевищено безкоштовний ліміт запитів Gemini. Зачекайте хвилину.");
-    }
-    throw new Error(`Помилка Gemini API (${response.status})${errText ? "" : ""}`);
-  }
-
-  const json = (await response.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-  const cleaned = rawText
-    .replace(/^```json\s*/i, "")
-    .replace(/^```\s*/i, "")
-    .replace(/\s*```$/i, "")
-    .trim();
+  });
 
   const parsed = JSON.parse(cleaned) as RawGeminiPayload;
   const items: ParsedMealItem[] = [];
@@ -189,7 +160,7 @@ export async function analyzeMealWithGemini(params: {
   }
 
   return {
-    summary: parsed.summary?.trim() || text?.trim() || "Розпізнано через Gemini AI",
+    summary: parsed.summary?.trim() || text?.trim() || "Розпізнано через Vitalio AI",
     items,
   };
 }

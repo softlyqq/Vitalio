@@ -1,4 +1,5 @@
 import { FOODS } from "@/data/foods";
+import { callVitalioAi } from "@/lib/gemini";
 import { nutritionForGrams, remainingKcal, sumNutrition } from "@/lib/nutrition";
 import type {
   DailyTargets,
@@ -844,13 +845,12 @@ export interface GeminiCoachResponse {
 }
 
 export async function askGeminiNutritionist(params: {
-  apiKey: string;
   entries: readonly FoodEntry[];
   remaining: Nutrition;
   goal: GoalType;
   userPrompt: string;
 }): Promise<GeminiCoachResponse> {
-  const { apiKey, entries, remaining, goal, userPrompt } = params;
+  const { entries, remaining, goal, userPrompt } = params;
   const catalog = FOODS.map(
     (f) =>
       `${f.id}: ${f.name} (на 100г сирого/сухого: ${f.per100g.kcal} ккал, Б ${f.per100g.protein}, Ж ${f.per100g.fat}, В ${f.per100g.carbs})`,
@@ -886,29 +886,13 @@ ${catalog}
   ]
 }`;
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: systemPrompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          responseMimeType: "application/json",
-        },
-      }),
+  const rawText = await callVitalioAi({
+    contents: [{ parts: [{ text: systemPrompt }] }],
+    generationConfig: {
+      temperature: 0.4,
+      responseMimeType: "application/json",
     },
-  );
-
-  if (!response.ok) {
-    throw new Error(`Gemini API помилка (${response.status})`);
-  }
-
-  const payload = (await response.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+  });
   const parsed = JSON.parse(rawText) as {
     advice?: string;
     meals?: Array<{
