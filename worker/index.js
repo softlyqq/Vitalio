@@ -21,7 +21,11 @@ const worker = {
         return jsonResponse({ error: "Method not allowed" }, 405);
       }
 
-      const apiKey = env?.GEMINI_API_KEY;
+      const rawBinding = env?.GEMINI_API_KEY;
+      const apiKey =
+        rawBinding && typeof rawBinding === "object" && typeof rawBinding.get === "function"
+          ? await rawBinding.get()
+          : rawBinding;
       if (!apiKey || typeof apiKey !== "string" || !apiKey.trim()) {
         return jsonResponse(
           {

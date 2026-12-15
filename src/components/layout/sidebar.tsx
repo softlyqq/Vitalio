@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle2, Plus, Sparkles, UserPlus } from "lucide-react";
+import { CheckCircle2, Plus, Sparkles, UserPlus, X } from "lucide-react";
+import { useState } from "react";
 import { Wordmark } from "@/components/brand/logo";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,8 @@ import { usePlanTier } from "@/hooks/use-app-data";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { useUiStore } from "@/stores/ui-store";
+
+const PRO_CARD_DISMISSED_KEY = "vitalio:hide-pro-card:v1";
 
 /** Бокова навігація для ≥ md (планшет/десктоп). Миттєве перемикання вкладок (0 мс, без запиту до сервера). */
 export function Sidebar() {
@@ -20,6 +23,23 @@ export function Sidebar() {
   const openAuthModal = useUiStore((state) => state.openAuthModal);
   const authEmail = useUiStore((state) => state.authEmail);
   const { data: planTier = "free" } = usePlanTier();
+  const [proCardHidden, setProCardHidden] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem(PRO_CARD_DISMISSED_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  const handleDismissProCard = () => {
+    setProCardHidden(true);
+    try {
+      window.localStorage.setItem(PRO_CARD_DISMISSED_KEY, "true");
+    } catch {
+      // Ігноруємо обмеження localStorage
+    }
+  };
 
   return (
     <aside
@@ -45,15 +65,10 @@ export function Sidebar() {
           <button
             type="button"
             onClick={() => openAuthModal("register")}
-            className="flex h-11 w-full items-center justify-between gap-2 rounded-2xl bg-surface px-4 text-left text-xs font-bold text-ink shadow-card ring-1 ring-line transition-colors hover:bg-raised"
+            className="flex h-11 w-full items-center gap-2 rounded-2xl bg-surface px-4 text-left text-xs font-bold text-ink shadow-card ring-1 ring-line transition-colors hover:bg-raised"
           >
-            <span className="flex items-center gap-2">
-              <UserPlus className="size-4 text-brand-strong" aria-hidden="true" />
-              <span>Реєстрація / Вхід</span>
-            </span>
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand-strong">
-              3 кроки
-            </span>
+            <UserPlus className="size-4 text-brand-strong" aria-hidden="true" />
+            <span>Реєстрація / Вхід</span>
           </button>
         ) : null}
 
@@ -94,27 +109,37 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <div className="mt-auto rounded-card bg-brand-soft p-5">
-        {planTier === "pro" ? (
-          <>
-            <CheckCircle2 className="mb-3 size-6 text-brand-strong" aria-hidden="true" />
-            <p className="text-base font-bold text-ink">Vitalio Pro активний</p>
-            <p className="mt-1 text-sm text-muted">Безлімітний AI-сканер та повна аналітика відкриті.</p>
-            <Button variant="secondary" size="sm" onClick={openPaywall} className="mt-4 w-full">
-              Керувати тарифом
-            </Button>
-          </>
-        ) : (
-          <>
-            <Sparkles className="mb-3 size-6 text-brand-strong" aria-hidden="true" />
-            <p className="text-base font-bold text-ink">{t.proCard.title}</p>
-            <p className="mt-1 text-sm text-muted">{t.proCard.body}</p>
-            <Button variant="primary" size="sm" onClick={openPaywall} className="mt-4 w-full">
-              {t.proCard.cta}
-            </Button>
-          </>
-        )}
-      </div>
+      {!proCardHidden ? (
+        <div className="relative mt-auto rounded-card bg-brand-soft p-5">
+          <button
+            type="button"
+            onClick={handleDismissProCard}
+            aria-label="Закрити пропозицію Vitalio Pro"
+            className="absolute right-3 top-3 grid size-7 place-items-center rounded-full text-muted transition-colors hover:bg-surface/70 hover:text-ink"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+          {planTier === "pro" ? (
+            <>
+              <CheckCircle2 className="mb-3 size-6 text-brand-strong" aria-hidden="true" />
+              <p className="text-base font-bold text-ink">Vitalio Pro активний</p>
+              <p className="mt-1 text-sm text-muted">Безлімітний AI-сканер та повна аналітика відкриті.</p>
+              <Button variant="secondary" size="sm" onClick={openPaywall} className="mt-4 w-full">
+                Керувати тарифом
+              </Button>
+            </>
+          ) : (
+            <>
+              <Sparkles className="mb-3 size-6 text-brand-strong" aria-hidden="true" />
+              <p className="text-base font-bold text-ink">{t.proCard.title}</p>
+              <p className="mt-1 text-sm text-muted">{t.proCard.body}</p>
+              <Button variant="primary" size="sm" onClick={openPaywall} className="mt-4 w-full">
+                {t.proCard.cta}
+              </Button>
+            </>
+          )}
+        </div>
+      ) : null}
     </aside>
   );
 }

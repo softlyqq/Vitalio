@@ -12,7 +12,7 @@ import type { FoodEntry, MealType } from "@/types/domain";
 
 interface MealsCardProps {
   entries: readonly FoodEntry[];
-  dailyGoalKcal: number;
+  dailyGoalKcal?: number;
   onAdd: (meal: MealType) => void;
   onRemove?: (entry: FoodEntry) => void;
   className?: string;
@@ -20,10 +20,10 @@ interface MealsCardProps {
 
 /**
  * Компактний «Пульс прийомів їжі» для Головної вкладки (2×2 Bento-сітка):
- * показує прогрес калорій і БЖВ кожного прийому їжі без громіздких списків
+ * показує фактичні калорії і БЖВ кожного прийому їжі без примусових лімітів на прийом
  * та веде у «Щоденник» для детального редагування грамовок.
  */
-export function MealsCard({ entries, dailyGoalKcal, onAdd, className }: MealsCardProps) {
+export function MealsCard({ entries, onAdd, className }: MealsCardProps) {
   const t = useT();
   const openDiaryTab = useUiStore((state) => state.openDiaryTab);
 
@@ -50,8 +50,6 @@ export function MealsCard({ entries, dailyGoalKcal, onAdd, className }: MealsCar
           const mealName = t.meals[config.type];
           const mealEntries = entries.filter((entry) => entry.meal === config.type);
           const total = sumNutrition(mealEntries.map((entry) => entry.nutrition));
-          const recommendedKcal = Math.max(100, Math.round((dailyGoalKcal * config.share) / 10) * 10);
-          const fillPct = Math.min(100, Math.round((total.kcal / recommendedKcal) * 100));
           const previewText =
             mealEntries.length > 0
               ? mealEntries.map((entry) => entry.name.replace(/\s*\([^)]*\)/g, "")).join(" · ")
@@ -101,27 +99,15 @@ export function MealsCard({ entries, dailyGoalKcal, onAdd, className }: MealsCar
                 </Button>
               </div>
 
-              <div>
-                <div className="flex items-baseline justify-between text-xs">
-                  <span className="font-bold tabular-nums text-ink">
-                    {total.kcal}{" "}
-                    <span className="font-normal text-muted">/ {recommendedKcal} ккал</span>
-                  </span>
-                  <span className="text-[11px] font-medium tabular-nums text-muted">
-                    <span className="text-protein">Б {total.protein}</span> ·{" "}
-                    <span className="text-fat">Ж {total.fat}</span> ·{" "}
-                    <span className="text-carbs">В {total.carbs}</span>
-                  </span>
-                </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface">
-                  <div
-                    style={{ width: `${fillPct}%` }}
-                    className={cn(
-                      "h-full rounded-full transition-all duration-500",
-                      total.kcal > recommendedKcal * 1.15 ? "bg-fat" : "bg-brand-strong",
-                    )}
-                  />
-                </div>
+              <div className="flex items-baseline justify-between text-xs">
+                <span className="font-bold tabular-nums text-ink">
+                  {total.kcal} <span className="font-normal text-muted">ккал</span>
+                </span>
+                <span className="text-[11px] font-medium tabular-nums text-muted">
+                  <span className="text-protein">Б {total.protein}</span> ·{" "}
+                  <span className="text-fat">Ж {total.fat}</span> ·{" "}
+                  <span className="text-carbs">В {total.carbs}</span>
+                </span>
               </div>
             </div>
           );

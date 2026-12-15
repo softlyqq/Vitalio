@@ -647,7 +647,6 @@ function DiaryContent({ today, date }: { today: ISODate; date: ISODate }) {
               const mealYesterdayCount =
                 yesterdayLog.data?.entries.filter((entry) => entry.meal === config.type).length ?? 0;
               const mealTotal = sumNutrition(mealEntries.map((entry) => entry.nutrition));
-              const recommended = Math.round((targets.kcal * config.share) / 10) * 10;
 
               return (
                 <Card key={config.type} aria-labelledby={`diary-meal-${config.type}`}>
@@ -673,8 +672,8 @@ function DiaryContent({ today, date }: { today: ISODate; date: ISODate }) {
                           ) : null}
                         </div>
                         <p className="text-xs text-muted">
-                          <span className="font-semibold text-ink">{mealTotal.kcal}</span> / {recommended}{" "}
-                          ккал · Б {mealTotal.protein}г · Ж {mealTotal.fat}г · В {mealTotal.carbs}г
+                          <span className="font-semibold text-ink">{mealTotal.kcal}</span> ккал · Б{" "}
+                          {mealTotal.protein}г · Ж {mealTotal.fat}г · В {mealTotal.carbs}г
                         </p>
                       </div>
                     </div>

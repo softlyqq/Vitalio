@@ -3,7 +3,6 @@
 import {
   ArrowUpRight,
   ChefHat,
-  Coffee,
   Dumbbell,
   Flame,
   Moon,
@@ -30,7 +29,6 @@ import { StreakCard } from "@/features/dashboard/components/streak-card";
 import { WaterCard } from "@/features/dashboard/components/water-card";
 import { useTargets, useToday } from "@/hooks/use-app-data";
 import {
-  useAddCaffeine,
   useAddWater,
   useDayLog,
   useSetBurnedKcal,
@@ -40,7 +38,7 @@ import { useT } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { addDays } from "@/lib/date";
 import { sumNutrition } from "@/lib/nutrition";
-import { analyzeDayIntake, evaluateCaffeineStatus, evaluateDietQuality } from "@/lib/smart-chef";
+import { analyzeDayIntake, evaluateDietQuality } from "@/lib/smart-chef";
 import { computeStreak } from "@/lib/streak";
 import { applyDayCycleToTargets, useUiStore, type DayCycleMode } from "@/stores/ui-store";
 import type { ISODate } from "@/types/domain";
@@ -52,13 +50,6 @@ const WORKOUT_PRESETS = [
   { label: "Ходьба 30 хв", kcal: 160 },
   { label: "Силове 45 хв", kcal: 320 },
   { label: "Кардіо / Біг", kcal: 450 },
-] as const;
-
-const CAFFEINE_PRESETS = [
-  { label: "Еспресо", mg: 65 },
-  { label: "Американо", mg: 95 },
-  { label: "Капучино", mg: 75 },
-  { label: "Зелений чай", mg: 40 },
 ] as const;
 
 const DAY_CYCLE_OPTIONS: readonly {
@@ -73,7 +64,7 @@ const DAY_CYCLE_OPTIONS: readonly {
   { mode: "refeed", label: "Рефід / Вихідний", badge: "+15% ккал", icon: Utensils },
 ];
 
-type BioTab = "fasting" | "workout" | "caffeine";
+type BioTab = "fasting" | "workout";
 
 export function DashboardScreen() {
   const today = useToday();
@@ -98,7 +89,6 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
   const day = useDayLog(date);
   const summaries = useSummaries(addDays(today, -SUMMARY_DAYS_BACK), addDays(today, SUMMARY_DAYS_AHEAD));
   const addWater = useAddWater();
-  const addCaffeine = useAddCaffeine();
   const setBurned = useSetBurnedKcal();
 
   const entries = day.data?.entries;
@@ -123,7 +113,6 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
   const targets = applyDayCycleToTargets(baseTargets, dayCycleMode);
   const summaryList = summaries.data ?? [];
   const insight = analyzeDayIntake(day.data.entries, targets, consumed, day.data.burnedKcal);
-  const caffeineStatus = evaluateCaffeineStatus(day.data.caffeineMg ?? 0);
 
   return (
     <div className="flex flex-col gap-5 md:gap-6">
@@ -279,19 +268,6 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
                 <Dumbbell className="size-3.5 text-carbs" aria-hidden="true" />
                 <span>Рух (+{day.data.burnedKcal} ккал)</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setBioTab("caffeine")}
-                className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:flex-initial",
-                  bioTab === "caffeine"
-                    ? "bg-surface text-ink shadow-xs ring-1 ring-line"
-                    : "text-muted hover:text-ink",
-                )}
-              >
-                <Coffee className="size-3.5 text-fat" aria-hidden="true" />
-                <span>Кофеїн і сон ({caffeineStatus.caffeineMg} мг)</span>
-              </button>
             </div>
           </div>
 
@@ -342,62 +318,6 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
                     }
                   >
                     Скинути
-                  </Button>
-                ) : null}
-              </div>
-            </Card>
-          ) : null}
-
-          {bioTab === "caffeine" ? (
-            <Card aria-labelledby="home-caffeine-title">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 id="home-caffeine-title" className="flex items-center gap-2 text-base font-bold">
-                    <Coffee className="size-4 text-fat" aria-hidden="true" />
-                    Кофеїновий радар та гігієна сну
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted">
-                    Залишок до 23:00:{" "}
-                    <strong className="text-ink">~{caffeineStatus.residualAtBedtimeMg} мг</strong> ·{" "}
-                    {caffeineStatus.advice}
-                  </p>
-                </div>
-                <span
-                  className={cn(
-                    "rounded-full px-3 py-1 text-xs font-bold",
-                    caffeineStatus.sleepSafety === "optimal"
-                      ? "bg-brand-soft text-brand-strong"
-                      : caffeineStatus.sleepSafety === "moderate"
-                        ? "bg-fat-soft text-fat"
-                        : "bg-carbs-soft text-carbs",
-                  )}
-                >
-                  {caffeineStatus.caffeineMg} / {caffeineStatus.safeLimitMg} мг
-                </span>
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {CAFFEINE_PRESETS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() =>
-                      addCaffeine.mutate(
-                        { date, deltaMg: preset.mg },
-                        { onSuccess: () => pushToast(`+${preset.mg} мг кофеїну (${preset.label})`) },
-                      )
-                    }
-                    className="rounded-xl bg-sunken px-3.5 py-2 text-xs font-semibold text-ink ring-1 ring-line transition-colors hover:bg-raised"
-                  >
-                    + {preset.label} <span className="text-fat">({preset.mg} мг)</span>
-                  </button>
-                ))}
-                {caffeineStatus.caffeineMg > 0 ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => addCaffeine.mutate({ date, deltaMg: -65 })}
-                  >
-                    −65 мг
                   </Button>
                 ) : null}
               </div>
