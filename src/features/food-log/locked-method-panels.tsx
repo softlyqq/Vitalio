@@ -4,6 +4,8 @@ import {
   Camera,
   Check,
   ImagePlus,
+  KeyRound,
+  Loader2,
   Mic,
   MicOff,
   Minus,
@@ -14,11 +16,12 @@ import {
   Wand2,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BARCODE_DEMO_FOODS, FOODS } from "@/data/foods";
+import { BARCODE_DEMO_FOODS } from "@/data/foods";
 import { Button } from "@/components/ui/button";
 import { usePlanTier } from "@/hooks/use-app-data";
 import { useT } from "@/i18n";
 import { AI_PHOTO_PRESETS, parseMealDescription, type ParsedMealItem } from "@/lib/ai-food-parser";
+import { analyzeMealWithGemini, getGeminiApiKey, saveGeminiApiKey } from "@/lib/gemini";
 import { nutritionForGrams, sumNutrition } from "@/lib/nutrition";
 import { services } from "@/services";
 import { useUiStore } from "@/stores/ui-store";
@@ -243,6 +246,8 @@ export function AiScannerPanel({ meal, submitting, onAddBatch }: AiScannerPanelP
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [visionLoading, setVisionLoading] = useState(false);
   const [visionNote, setVisionNote] = useState<string | null>(null);
+  const [apiKey, setApiKey] = useState<string>(() => getGeminiApiKey());
+  const [apiKeyOpen, setApiKeyOpen] = useState(false);
   const [items, setItems] = useState<ParsedMealItem[]>(() =>
     parseMealDescription("2 яйця, 1 тост цільнозернового хліба, 70 г авокадо та латте"),
   );
@@ -250,12 +255,42 @@ export function AiScannerPanel({ meal, submitting, onAddBatch }: AiScannerPanelP
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
-  const analyze = (text: string) => {
+  const handleSaveKey = (value: string) => {
+    setApiKey(value);
+    saveGeminiApiKey(value);
+  };
+
+  const analyze = async (text: string) => {
     setVisionNote(null);
+    const activeKey = apiKey.trim() || getGeminiApiKey();
+
+    if (activeKey && text.trim()) {
+      setVisionLoading(true);
+      try {
+        const result = await analyzeMealWithGemini({ apiKey: activeKey, text });
+        if (result.items.length > 0) {
+          setItems(result.items);
+          setVisionNote(`Gemini AI: ${result.summary}`);
+          pushToast(`Gemini розклав страву (${result.items.length} поз.)`);
+          setVisionLoading(false);
+          return;
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Помилка Gemini API";
+        setVisionNote(`${msg} — використано локальний парсер.`);
+      } finally {
+        setVisionLoading(false);
+      }
+    }
+
     const parsed = parseMealDescription(text);
     setItems(parsed);
     if (parsed.length === 0) {
-      pushToast("Не вдалося розпізнати відомі інгредієнти — спробуйте уточнити назву страви.");
+      pushToast(
+        activeKey
+          ? "Не вдалося розпізнати страву — спробуйте описати трохи детальніше."
+          : "Не знайдено у локальній базі — додайте безкоштовний ключ Gemini AI для будь-яких страв.",
+      );
     }
   };
 
@@ -273,85 +308,38 @@ export function AiScannerPanel({ meal, submitting, onAddBatch }: AiScannerPanelP
       setPhotoPreviewUrl(dataUrl);
     }
 
-    const apiKey =
-      typeof window !== "undefined" ? window.localStorage.getItem("vitalio:gemini-api-key")?.trim() : "";
+    const activeKey = apiKey.trim() || getGeminiApiKey();
 
-    if (apiKey && dataUrl.includes(",")) {
+    if (activeKey && dataUrl.includes(",")) {
       setVisionLoading(true);
       try {
         const base64Data = dataUrl.split(",")[1] ?? "";
         const mimeType = file.type || "image/jpeg";
-        const catalogList = FOODS.map((f) => `${f.id}: ${f.name}`).join("; ");
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    {
-                      text: `Ти спортивний нутриціолог. Проаналізуй це фото страви або етикетки. Обери відповідні продукти ЗІ СПИСКУ КАТАЛОГУ (де всі продукти рахуються у сирій/сухій вазі до приготування): [${catalogList}]. Поверни ТІЛЬКИ валідний JSON формату {"summary":"короткий опис українською","items":[{"foodId":"id з каталогу","rawGrams":число_грам_сирої_сухої_ваги}]}.`,
-                    },
-                    {
-                      inline_data: {
-                        mime_type: mimeType,
-                        data: base64Data,
-                      },
-                    },
-                  ],
-                },
-              ],
-              generationConfig: {
-                responseMimeType: "application/json",
-                temperature: 0.2,
-              },
-            }),
-          },
-        );
-
-        if (response.ok) {
-          const json = (await response.json()) as {
-            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-          };
-          const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-          const parsedVision = JSON.parse(rawText) as {
-            summary?: string;
-            items?: Array<{ foodId: string; rawGrams: number }>;
-          };
-          const matchedItems: ParsedMealItem[] = [];
-          for (const entry of parsedVision.items ?? []) {
-            const food = FOODS.find((f) => f.id === entry.foodId);
-            if (food) {
-              const grams = Math.max(10, Math.min(1000, Math.round(entry.rawGrams || 100)));
-              matchedItems.push({
-                food,
-                grams,
-                label: `${grams} г (сира/суха вага)`,
-                nutrition: nutritionForGrams(food, grams),
-              });
-            }
-          }
-          if (matchedItems.length > 0) {
-            setItems(matchedItems);
-            if (parsedVision.summary) {
-              setPrompt(parsedVision.summary);
-              setVisionNote(`Gemini Vision: ${parsedVision.summary}`);
-            }
-            pushToast(`Gemini Vision розпізнав ${matchedItems.length} інгр. у сирій вазі!`);
-            setVisionLoading(false);
-            return;
-          }
+        const result = await analyzeMealWithGemini({
+          apiKey: activeKey,
+          imageBase64: base64Data,
+          mimeType,
+        });
+        if (result.items.length > 0) {
+          setItems(result.items);
+          setPrompt(result.summary);
+          setVisionNote(`Gemini Vision: ${result.summary}`);
+          pushToast(`Gemini Vision розпізнав ${result.items.length} поз.`);
+          setVisionLoading(false);
+          return;
         }
-      } catch {
-        // Якщо Gemini Vision недоступний — переходимо до локального пресету.
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Помилка Gemini Vision";
+        setVisionNote(msg);
+        pushToast(msg);
+        setVisionLoading(false);
+        return;
       } finally {
         setVisionLoading(false);
       }
     }
 
-    // Локальний розумний розбір за назвою або збалансований шаблон тарілки
+    // Локальний розбір, якщо ключ Gemini ще не підключений
     const lower = file.name.toLocaleLowerCase("uk-UA");
     const preset =
       AI_PHOTO_PRESETS.find((p) => lower.includes(p.id.split("-")[0] ?? "")) ??
@@ -359,9 +347,9 @@ export function AiScannerPanel({ meal, submitting, onAddBatch }: AiScannerPanelP
     setPrompt(preset.prompt);
     setItems(parseMealDescription(preset.prompt));
     setVisionNote(
-      "Локальний розбір тарілки (додайте ключ Gemini в AI-Коучі для Vision-розпізнавання будь-яких фото)",
+      "Локальний демо-режим. Натисніть «Gemini ключ» вище, щоб ШІ розпізнавав будь-які ваші реальні фото!",
     );
-    pushToast(`Фото «${file.name}» проаналізовано`);
+    pushToast(`Фото «${file.name}» завантажено (підключіть Gemini ключ для реального аналізу)`);
   };
 
   const toggleVoice = () => {
@@ -437,18 +425,62 @@ export function AiScannerPanel({ meal, submitting, onAddBatch }: AiScannerPanelP
             <p className="text-xs text-muted">Фото тарілки, голос або текстовий опис страви</p>
           </div>
         </div>
-        {planTier === "pro" ? (
-          <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-strong">Pro активний</span>
-        ) : (
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={openPaywall}
-            className="rounded-full bg-sunken px-3 py-1 text-xs font-bold text-brand-strong ring-1 ring-line hover:bg-raised"
+            onClick={() => setApiKeyOpen((prev) => !prev)}
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ring-1 transition-colors ${
+              apiKey.trim()
+                ? "bg-brand-soft text-brand-strong ring-brand/30"
+                : "bg-sunken text-muted ring-line hover:text-ink"
+            }`}
           >
-            Pro · Безліміт →
+            <KeyRound className="size-3.5" aria-hidden="true" />
+            <span>{apiKey.trim() ? "Gemini активний" : "Gemini ключ"}</span>
           </button>
-        )}
+          {planTier === "pro" ? (
+            <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-strong">Pro</span>
+          ) : (
+            <button
+              type="button"
+              onClick={openPaywall}
+              className="rounded-full bg-sunken px-3 py-1 text-xs font-bold text-brand-strong ring-1 ring-line hover:bg-raised"
+            >
+              Pro →
+            </button>
+          )}
+        </div>
       </div>
+
+      {apiKeyOpen ? (
+        <div className="flex flex-col gap-2 rounded-2xl bg-sunken p-3.5 ring-1 ring-line">
+          <p className="text-xs text-muted">
+            Вставте безкоштовний ключ із{" "}
+            <a
+              href="https://aistudio.google.com/apikey"
+              target="_blank"
+              rel="noreferrer"
+              className="font-bold text-brand-strong underline"
+            >
+              Google AI Studio
+            </a>{" "}
+            — ШІ розпізнаватиме будь-які страви з фото та тексту (зберігається лише у вашому браузері).
+          </p>
+          <div className="flex gap-2">
+            <input
+              type="password"
+              value={apiKey}
+              onChange={(event) => handleSaveKey(event.target.value)}
+              placeholder="AIzaSy..."
+              aria-label="Gemini API ключ"
+              className="h-10 flex-1 rounded-xl bg-surface px-3 text-xs font-mono text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-brand-strong"
+            />
+            <Button variant="primary" size="sm" onClick={() => setApiKeyOpen(false)}>
+              Готово
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       {/* Кнопки завантаження фото та пресети тарілок */}
       <div className="flex flex-col gap-2">
@@ -526,11 +558,23 @@ export function AiScannerPanel({ meal, submitting, onAddBatch }: AiScannerPanelP
             aria-label="Опис прийому їжі для AI-сканера"
             className="h-11 flex-1 rounded-2xl bg-sunken px-4 text-sm font-medium text-ink outline-none ring-1 ring-inset ring-line placeholder:text-subtle focus:ring-2 focus:ring-brand-strong"
           />
-          <Button variant="soft" size="md" onClick={() => analyze(prompt)}>
-            <Wand2 className="size-4" aria-hidden="true" />
-            Розкласти
+          <Button
+            variant="soft"
+            size="md"
+            disabled={visionLoading}
+            onClick={() => void analyze(prompt)}
+          >
+            {visionLoading ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Wand2 className="size-4" aria-hidden="true" />
+            )}
+            {visionLoading ? "Аналізую..." : "Розкласти"}
           </Button>
         </div>
+        {visionNote && !photoPreviewUrl ? (
+          <p className="px-1 text-xs text-muted">{visionNote}</p>
+        ) : null}
       </div>
 
       {/* Розпізнані інгредієнти */}

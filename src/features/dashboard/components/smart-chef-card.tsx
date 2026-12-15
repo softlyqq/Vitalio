@@ -26,6 +26,7 @@ import {
   type SmartRecipeSuggestion,
 } from "@/lib/smart-chef";
 import { useUiStore } from "@/stores/ui-store";
+import { getGeminiApiKey, saveGeminiApiKey } from "@/lib/gemini";
 import type {
   DailyTargets,
   FoodEntry,
@@ -34,8 +35,6 @@ import type {
   MealType,
   Nutrition,
 } from "@/types/domain";
-
-const GEMINI_KEY_STORAGE = "vitalio:gemini-key:v1";
 
 const PREFERENCE_TABS: readonly { value: ChefPreference; label: string }[] = [
   { value: "auto", label: "Авто-баланс" },
@@ -79,14 +78,7 @@ export function SmartChefCard({
   const [submittedPrompt, setSubmittedPrompt] = useState("");
 
   const [apiKeyOpen, setApiKeyOpen] = useState(false);
-  const [apiKey, setApiKey] = useState<string>(() => {
-    if (typeof window === "undefined") return "";
-    return (
-      window.localStorage.getItem(GEMINI_KEY_STORAGE) ??
-      process.env.NEXT_PUBLIC_GEMINI_API_KEY ??
-      ""
-    );
-  });
+  const [apiKey, setApiKey] = useState<string>(() => getGeminiApiKey());
   const [aiLoading, setAiLoading] = useState(false);
   const [aiAdvice, setAiAdvice] = useState<string | null>(null);
   const [aiSuggestions, setAiSuggestions] = useState<SmartRecipeSuggestion[] | null>(null);
@@ -173,13 +165,7 @@ export function SmartChefCard({
 
   const handleSaveApiKey = (value: string) => {
     setApiKey(value);
-    if (typeof window !== "undefined") {
-      if (value.trim()) {
-        window.localStorage.setItem(GEMINI_KEY_STORAGE, value.trim());
-      } else {
-        window.localStorage.removeItem(GEMINI_KEY_STORAGE);
-      }
-    }
+    saveGeminiApiKey(value);
   };
 
   const handleAskCoach = async (event: React.FormEvent) => {
