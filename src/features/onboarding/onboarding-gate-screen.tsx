@@ -296,11 +296,57 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
     });
   };
 
+  const [googleLinkedUid, setGoogleLinkedUid] = useState<string | null>(null);
+
+  const handleGoogleRegisterFromQuiz = async () => {
+    setErrorText(null);
+    if (!isFirebaseConfigured()) {
+      handleOAuthQuick("Google");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const user = await signInWithGoogle();
+      setActiveFirebaseUser(user.uid);
+      setAuthUid(user.uid);
+      setAuthEmail(user.email);
+      setGoogleLinkedUid(user.uid);
+      await queryClient.resetQueries();
+
+      const resolvedName = name.trim() || user.displayName?.trim() || "Друже";
+      if (!name.trim() && user.displayName) {
+        setName(user.displayName);
+      }
+      if (user.email) {
+        setEmail(user.email);
+      }
+
+      const finalProfile: UserProfile = { ...draftProfile, name: resolvedName };
+      await services.profile.updateProfile(finalProfile);
+      if (today) {
+        await services.profile.logWeight(today, finalProfile.weightKg);
+      }
+      await queryClient.resetQueries();
+      pushToast(`Google-акаунт підключено (${user.email ?? resolvedName})`);
+      setStep(6);
+    } catch (err) {
+      setErrorText(formatFirebaseAuthError(err));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleFinishQuiz = async () => {
     setErrorText(null);
     const finalName = name.trim() || "Друже";
     const finalProfile: UserProfile = { ...draftProfile, name: finalName };
     const cleanEmail = email.trim();
+
+    // Якщо користувач вже підключив Google на Кроці 5 — просто зберігаємо фінальний профіль і відкриваємо додаток
+    if (googleLinkedUid) {
+      finishAndEnterApp(finalProfile);
+      return;
+    }
 
     if (isFirebaseConfigured() && cleanEmail && cleanEmail.includes("@")) {
       if (password.length < 6) {
@@ -816,6 +862,46 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                 </div>
 
                 <div className="flex flex-col gap-4 rounded-3xl bg-sunken p-5 ring-1 ring-line">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    disabled={isSubmitting}
+                    onClick={() => void handleGoogleRegisterFromQuiz()}
+                    className="w-full justify-center bg-surface hover:bg-raised"
+                  >
+                    <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65Z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3a7.17 7.17 0 0 1-10.67-3.77H1.4v3.09A12 12 0 0 0 12 24Z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.39 14.33a7.21 7.21 0 0 1 0-4.66V6.58H1.4a12 12 0 0 0 0 10.84l3.99-3.09Z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.4 6.58l3.99 3.09A7.16 7.16 0 0 1 12 4.75Z"
+                      />
+                    </svg>
+                    <span>
+                      {isSubmitting ? "Підключення Google..." : "Зареєструватися через Google"}
+                    </span>
+                  </Button>
+
+                  <div className="relative text-center text-xs text-muted">
+                    <span className="relative z-10 bg-sunken px-3 font-semibold">
+                      або через ім&apos;я та Email
+                    </span>
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-line" />
+                    </div>
+                  </div>
+
                   <label className="flex flex-col gap-1.5 text-xs font-semibold text-muted">
                     Ваше ім&apos;я:
                     <div className="relative">
@@ -832,7 +918,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                   </label>
 
                   <label className="flex flex-col gap-1.5 text-xs font-semibold text-muted">
-                    Електронна пошта (необов&apos;язково):
+                    Електронна пошта (для хмарної синхронізації):
                     <div className="relative">
                       <Mail className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
                       <input
@@ -869,7 +955,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                   ) : null}
 
                   <p className="text-[11px] text-muted">
-                    Усі дані зберігаються локально у вашому браузері — 100% конфіденційно.
+                    ☁️ З акаунтом Google або Email ваш щоденник синхронізується в хмарі між усіма пристроями.
                   </p>
                 </div>
 
