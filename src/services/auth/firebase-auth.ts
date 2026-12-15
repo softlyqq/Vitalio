@@ -52,10 +52,16 @@ export function formatFirebaseAuthError(error: unknown): string {
       return "Браузер заблокував спливаюче вікно Google. Дозвольте pop-up для цього сайту.";
     case "auth/network-request-failed":
       return "Немає з'єднання з сервером. Перевірте інтернет.";
+    case "auth/unauthorized-domain": {
+      const host = typeof window !== "undefined" ? window.location.hostname : "ваш домен";
+      return `Домен "${host}" не додано в Firebase! Відкрийте Firebase → Authentication → Settings → Authorized domains і додайте "${host}".`;
+    }
     case "auth/operation-not-allowed":
-      return "Цей спосіб входу ще не увімкнено у Firebase Console (Authentication → Sign-in method).";
+      return "Вхід через Google або Email ще не увімкнено у Firebase Console (Authentication → Sign-in method).";
     default:
-      return "Не вдалося виконати авторизацію. Спробуйте ще раз.";
+      return code
+        ? `Помилка авторизації (${code}). Спробуйте ще раз.`
+        : "Не вдалося виконати авторизацію. Спробуйте ще раз.";
   }
 }
 
