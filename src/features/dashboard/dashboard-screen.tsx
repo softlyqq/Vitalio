@@ -6,10 +6,15 @@ import {
   Coffee,
   Dumbbell,
   Flame,
+  Moon,
+  Salad,
   Scale,
   ShoppingBag,
   Sparkles,
+  Target,
   Timer,
+  Utensils,
+  Wheat,
 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -60,11 +65,12 @@ const DAY_CYCLE_OPTIONS: readonly {
   mode: DayCycleMode;
   label: string;
   badge: string;
+  icon: typeof Scale;
 }[] = [
-  { mode: "base", label: "⚖️ Базовий день", badge: "100%" },
-  { mode: "training", label: "🏋️ Тренування", badge: "+10% ккал / +В" },
-  { mode: "rest", label: "🛋️ Відпочинок", badge: "-8% ккал / +Ж" },
-  { mode: "refeed", label: "🍕 Рефід / Вихідний", badge: "+15% ккал" },
+  { mode: "base", label: "Базовий день", badge: "100%", icon: Scale },
+  { mode: "training", label: "Тренування", badge: "+10% ккал / +В", icon: Dumbbell },
+  { mode: "rest", label: "Відпочинок", badge: "-8% ккал / +Ж", icon: Moon },
+  { mode: "refeed", label: "Рефід / Вихідний", badge: "+15% ккал", icon: Utensils },
 ];
 
 type BioTab = "fasting" | "workout" | "caffeine";
@@ -129,6 +135,7 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
         <div className="flex flex-wrap items-center gap-1.5">
           {DAY_CYCLE_OPTIONS.map((item) => {
             const active = dayCycleMode === item.mode;
+            const Icon = item.icon;
             return (
               <button
                 key={item.mode}
@@ -144,6 +151,10 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
                     : "text-muted hover:text-ink",
                 )}
               >
+                <Icon
+                  className={cn("size-3.5 shrink-0", active ? "text-brand-strong" : "text-muted")}
+                  aria-hidden="true"
+                />
                 <span>{item.label}</span>
                 <span
                   className={cn(
@@ -162,15 +173,21 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
         <div className="flex flex-wrap items-center gap-2 px-1 text-xs">
           <span
             title="Добова норма клітковини — 28 г"
-            className="rounded-full bg-surface px-2.5 py-1 font-semibold text-muted ring-1 ring-line"
+            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 font-semibold text-muted ring-1 ring-line"
           >
-            🌾 Клітковина: <strong className="text-ink">{dietQuality.fiberGrams}</strong>/{dietQuality.fiberGoalGrams}г
+            <Wheat className="size-3.5 text-amber-500" aria-hidden="true" />
+            <span>
+              Клітковина: <strong className="text-ink">{dietQuality.fiberGrams}</strong>/{dietQuality.fiberGoalGrams}г
+            </span>
           </span>
           <span
             title="Норма ВООЗ овочів та фруктів — 400 г/день"
-            className="rounded-full bg-surface px-2.5 py-1 font-semibold text-muted ring-1 ring-line"
+            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 font-semibold text-muted ring-1 ring-line"
           >
-            🥦 Овочі/Фрукти: <strong className="text-ink">{dietQuality.produceGrams}</strong>/{dietQuality.produceGoalGrams}г
+            <Salad className="size-3.5 text-brand-strong" aria-hidden="true" />
+            <span>
+              Овочі/Фрукти: <strong className="text-ink">{dietQuality.produceGrams}</strong>/{dietQuality.produceGoalGrams}г
+            </span>
           </span>
         </div>
       </div>
@@ -184,7 +201,7 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
                 <Sparkles className="size-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-base font-bold text-ink">Чистий аркуш на сьогодні 🌿</h2>
+                <h2 className="text-base font-bold text-ink">Чистий аркуш на сьогодні</h2>
                 <p className="mt-0.5 text-xs text-muted sm:text-sm">
                   Спожито <strong className="text-ink">0 ккал</strong>. Додайте перший сніданок (+), випийте
                   склянку води або перегляньте огляд можливостей Vitalio.
@@ -193,8 +210,8 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="secondary" size="sm" onClick={openWelcomeModal}>
-                <Sparkles className="size-3.5 text-brand-strong" aria-hidden="true" />
-                <span>🎯 Опитування цілей</span>
+                <Target className="size-3.5 text-brand-strong" aria-hidden="true" />
+                <span>Опитування цілей</span>
               </Button>
               <Button variant="primary" size="sm" onClick={() => openAddFood("breakfast")}>
                 <span>+ Додати прийом</span>

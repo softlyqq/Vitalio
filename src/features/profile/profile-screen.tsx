@@ -52,12 +52,12 @@ const BODY_METRICS_KEY = "vitalio:body-metrics:v1";
 const DIET_PREFS_KEY = "vitalio:diet-prefs:v1";
 
 const DIETARY_TAGS: readonly { id: string; label: string; desc: string }[] = [
-  { id: "lactose_free", label: "🥛 Без лактози", desc: "Виключати звичайне молоко та вершки" },
-  { id: "gluten_free", label: "🌾 Без глютену", desc: "Крупи без пшениці (гречка, рис, кіноа)" },
-  { id: "pescatarian", label: "🐟 Пескетаріанець", desc: "Риба, морепродукти, яйця та молочне" },
-  { id: "no_pork", label: "🥩 Без свинини", desc: "Тільки птиця, яловичина та риба" },
-  { id: "nut_free", label: "🥜 Без горіхів", desc: "Алергія на арахіс та деревні горіхи" },
-  { id: "sugar_free", label: "🍬 Без доданого цукру", desc: "Тільки цільні джерела вуглеводів" },
+  { id: "lactose_free", label: "Без лактози", desc: "Виключати звичайне молоко та вершки" },
+  { id: "gluten_free", label: "Без глютену", desc: "Крупи без пшениці (гречка, рис, кіноа)" },
+  { id: "pescatarian", label: "Пескетаріанець", desc: "Риба, морепродукти, яйця та молочне" },
+  { id: "no_pork", label: "Без свинини", desc: "Тільки птиця, яловичина та риба" },
+  { id: "nut_free", label: "Без горіхів", desc: "Алергія на арахіс та деревні горіхи" },
+  { id: "sugar_free", label: "Без доданого цукру", desc: "Тільки цільні джерела вуглеводів" },
 ];
 
 const MACRO_PRESETS: readonly {
@@ -67,22 +67,22 @@ const MACRO_PRESETS: readonly {
 }[] = [
   {
     id: "standard",
-    label: "⚖️ Класичний баланс",
+    label: "Класичний баланс",
     desc: "Науковий стандарт Міффліна — Сан Жеора",
   },
   {
     id: "high_protein",
-    label: "💪 Високий білок (Атлет / Сушка)",
+    label: "Високий білок (Атлет / Сушка)",
     desc: "2.3 г білка на кг маси для максимального рельєфу",
   },
   {
     id: "low_carb",
-    label: "🥑 Низьковуглеводний (Low-Carb)",
+    label: "Низьковуглеводний (Low-Carb)",
     desc: "Більше корисних жирів і білка, мінімум вуглеводів",
   },
   {
     id: "endurance",
-    label: "🏃 Високі вуглеводи (Спорт)",
+    label: "Високі вуглеводи (Спорт)",
     desc: "Максимум глікогену для силових і кардіо",
   },
 ];
@@ -905,7 +905,7 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
                     <p className="text-sm font-bold text-ink">{draftProfile.name}</p>
                     <p className="text-xs text-muted">
                       {authUid
-                        ? `☁️ Хмарний акаунт Firebase: ${authEmail ?? authUid.slice(0, 8)}`
+                        ? `Хмарний акаунт Firebase: ${authEmail ?? authUid.slice(0, 8)}`
                         : authEmail
                           ? `Авторизовано (локально): ${authEmail}`
                           : `Гостьовий профіль (збережено локально: ${storedAccounts.length})`}
@@ -950,7 +950,7 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
                   className="w-full justify-center"
                 >
                   <Sparkles className="size-4 text-brand-strong" aria-hidden="true" />
-                  <span>🎯 Пройти опитування цілей заново</span>
+                  <span>Пройти опитування цілей заново</span>
                 </Button>
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

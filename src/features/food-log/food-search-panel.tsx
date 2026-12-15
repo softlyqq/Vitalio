@@ -227,7 +227,7 @@ export function FoodSearchPanel({ onSelect }: FoodSearchPanelProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="rounded-2xl bg-brand-soft/75 px-3.5 py-2 text-xs font-medium text-ink ring-1 ring-brand/25">
-        ⚖️ <strong className="font-bold text-brand-strong">Стандарт сирого продукту:</strong> усі крупи, паста, м&apos;ясо та риба зважуються у <strong className="font-bold">сирому / сухому вигляді до готування</strong> (без похибки на воду та ужарювання).
+        <strong className="font-bold text-brand-strong">Стандарт сирого продукту:</strong> усі крупи, паста, м&apos;ясо та риба зважуються у <strong className="font-bold">сирому / сухому вигляді до готування</strong> (без похибки на воду та ужарювання).
       </div>
 
       <div className="relative">

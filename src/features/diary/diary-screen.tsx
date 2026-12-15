@@ -8,16 +8,19 @@ import {
   ChevronRight,
   ClipboardCheck,
   Copy,
+  Dumbbell,
   Flame,
   Layers,
   Minus,
   Plus,
+  Salad,
   Scale,
   ScanBarcode,
   ShoppingBag,
   Sparkles,
   Trash2,
   Utensils,
+  Wheat,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
@@ -57,11 +60,11 @@ interface GroceryDepartmentMeta {
 }
 
 const GROCERY_DEPARTMENTS: readonly GroceryDepartmentMeta[] = [
-  { id: "meat_fish", title: "🥩 М'ясо, птиця та риба", badge: "Сира вага" },
-  { id: "grains_dry", title: "🌾 Крупи, паста та бобові", badge: "Суха вага" },
-  { id: "dairy_eggs", title: "🥛 Молочний відділ та яйця", badge: "Охолоджене" },
-  { id: "produce", title: "🥦 Овочі, фрукти та зелень", badge: "Свіжі" },
-  { id: "pantry", title: "🥑 Хліб, горіхи, олії та інше", badge: "Бакалія" },
+  { id: "meat_fish", title: "М'ясо, птиця та риба", badge: "Сира вага" },
+  { id: "grains_dry", title: "Крупи, паста та бобові", badge: "Суха вага" },
+  { id: "dairy_eggs", title: "Молочний відділ та яйця", badge: "Охолоджене" },
+  { id: "produce", title: "Овочі, фрукти та зелень", badge: "Свіжі" },
+  { id: "pantry", title: "Хліб, горіхи, олії та інше", badge: "Бакалія" },
 ];
 
 interface PotPreset {
@@ -349,7 +352,7 @@ function DiaryContent({ today, date }: { today: ISODate; date: ISODate }) {
   const handleCopyShoppingList = async () => {
     if (shoppingGroups.length === 0) return;
     const lines: string[] = [
-      `🛒 Vitalio — Список закупівлі (сира/суха вага) на ${prepDays} дн.`,
+      `Vitalio — Список закупівлі (сира/суха вага) на ${prepDays} дн.`,
       `Норма на день: ${consumed.kcal} ккал (Б ${consumed.protein}г · Ж ${consumed.fat}г · В ${consumed.carbs}г)`,
       "",
     ];
@@ -407,7 +410,8 @@ function DiaryContent({ today, date }: { today: ISODate; date: ISODate }) {
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-brand-strong">
-              ⚖️ Стандарт: сира / суха вага
+              <Scale className="inline size-3.5 mr-1 text-brand-strong" aria-hidden="true" />
+            Стандарт: сира / суха вага
             </span>
             <p className="text-sm font-medium text-muted">{format.full(date)}</p>
           </div>
@@ -574,14 +578,23 @@ function DiaryContent({ today, date }: { today: ISODate; date: ISODate }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-muted">
-              <span className="rounded-lg bg-sunken px-2 py-0.5">
-                🌾 Клітковина: <strong className="text-ink">{dietQuality.fiberGrams}</strong>/28г
+              <span className="inline-flex items-center gap-1 rounded-lg bg-sunken px-2 py-0.5">
+                <Wheat className="size-3 text-amber-500" aria-hidden="true" />
+                <span>
+                  Клітковина: <strong className="text-ink">{dietQuality.fiberGrams}</strong>/28г
+                </span>
               </span>
-              <span className="rounded-lg bg-sunken px-2 py-0.5">
-                🥦 Овочі/Фрукти: <strong className="text-ink">{dietQuality.produceGrams}</strong>/400г
+              <span className="inline-flex items-center gap-1 rounded-lg bg-sunken px-2 py-0.5">
+                <Salad className="size-3 text-brand-strong" aria-hidden="true" />
+                <span>
+                  Овочі/Фрукти: <strong className="text-ink">{dietQuality.produceGrams}</strong>/400г
+                </span>
               </span>
-              <span className="rounded-lg bg-sunken px-2 py-0.5">
-                💪 Синтез білка (30г+): <strong className="text-ink">{dietQuality.anabolicMealsCount}</strong>/3 прийоми
+              <span className="inline-flex items-center gap-1 rounded-lg bg-sunken px-2 py-0.5">
+                <Dumbbell className="size-3 text-protein" aria-hidden="true" />
+                <span>
+                  Синтез білка (30г+): <strong className="text-ink">{dietQuality.anabolicMealsCount}</strong>/3 прийоми
+                </span>
               </span>
             </div>
           </div>
@@ -655,7 +668,7 @@ function DiaryContent({ today, date }: { today: ISODate; date: ISODate }) {
                               title="Досягнуто анаболічний поріг лейцину (≥28 г білка за прийом)"
                               className="rounded-full bg-protein-soft px-2 py-0.5 text-[10px] font-bold text-protein"
                             >
-                              💪 30г+ білка
+                              30г+ білка
                             </span>
                           ) : null}
                         </div>
@@ -842,7 +855,7 @@ function DiaryContent({ today, date }: { today: ISODate; date: ISODate }) {
                     : "bg-sunken text-ink hover:bg-raised",
                 )}
               >
-                🍲 {preset.title}
+                {preset.title}
               </button>
             ))}
           </div>

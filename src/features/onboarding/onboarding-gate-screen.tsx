@@ -1,14 +1,20 @@
 "use client";
 
 import {
+  Activity,
+  Armchair,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Cloud,
   Dumbbell,
   Eye,
   EyeOff,
   Flame,
+  Footprints,
+  Info,
   KeyRound,
+  Leaf,
   LogIn,
   Mail,
   Scale,
@@ -16,6 +22,7 @@ import {
   Target,
   User,
   UserPlus,
+  Zap,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -91,7 +98,7 @@ interface ActivityOption {
   label: string;
   factorText: string;
   desc: string;
-  iconText: string;
+  icon: typeof Activity;
 }
 
 const ACTIVITY_OPTIONS: readonly ActivityOption[] = [
@@ -100,35 +107,35 @@ const ACTIVITY_OPTIONS: readonly ActivityOption[] = [
     label: "Сидячий спосіб життя",
     factorText: "×1.2",
     desc: "Офісна чи дистанційна робота, пересування авто, менше 5 000 кроків на день.",
-    iconText: "🛋️",
+    icon: Armchair,
   },
   {
     id: "light",
     label: "Легка активність",
     factorText: "×1.375",
     desc: "1–2 легкі тренування на тиждень або 6 000–8 000 кроків щодня.",
-    iconText: "🚶",
+    icon: Footprints,
   },
   {
     id: "moderate",
     label: "Помірна активність",
     factorText: "×1.55",
     desc: "3–4 тренування на тиждень (зал, біг, фітнес) або активна робота на ногах.",
-    iconText: "🏃",
+    icon: Activity,
   },
   {
     id: "high",
     label: "Висока активність",
     factorText: "×1.725",
     desc: "5–6 інтенсивних силових або кардіо-тренувань на тиждень, фізична праця.",
-    iconText: "🏋️",
+    icon: Dumbbell,
   },
   {
     id: "extreme",
     label: "Професійний спорт",
     factorText: "×1.9",
     desc: "Щоденні дворазові важкі навантаження або надважка фізична робота.",
-    iconText: "⚡",
+    icon: Zap,
   },
 ];
 
@@ -242,8 +249,8 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
   const weightDelta = Math.round((parsedTargetWeight - parsedWeight) * 10) / 10;
 
   const sexOptions: readonly SegmentOption<Sex>[] = [
-    { value: "male", label: "👨 Чоловіча" },
-    { value: "female", label: "👩 Жіноча" },
+    { value: "male", label: "Чоловіча" },
+    { value: "female", label: "Жіноча" },
   ];
 
   const handleNextFromStep2 = () => {
@@ -687,9 +694,12 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                     </label>
                   </div>
 
-                  <div className="rounded-2xl bg-surface p-3.5 text-xs text-muted ring-1 ring-line">
-                    💡 Розрахунок виконується за доказовим золотим стандартом дієтології Mifflin — St
-                    Jeor.
+                  <div className="flex items-start gap-2 rounded-2xl bg-surface p-3.5 text-xs text-muted ring-1 ring-line">
+                    <Info className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden="true" />
+                    <span>
+                      Розрахунок виконується за доказовим золотим стандартом дієтології Mifflin — St
+                      Jeor.
+                    </span>
                   </div>
                 </div>
 
@@ -807,6 +817,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                 <div className="flex flex-col gap-2.5 pt-1">
                   {ACTIVITY_OPTIONS.map((item) => {
                     const active = activity === item.id;
+                    const Icon = item.icon;
                     return (
                       <button
                         key={item.id}
@@ -823,7 +834,14 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                         )}
                       >
                         <div className="flex items-center gap-3.5">
-                          <span className="text-2xl">{item.iconText}</span>
+                          <span
+                            className={cn(
+                              "grid size-10 shrink-0 place-items-center rounded-xl",
+                              active ? "bg-brand-soft text-brand-strong" : "bg-surface text-muted",
+                            )}
+                          >
+                            <Icon className="size-5" aria-hidden="true" />
+                          </span>
                           <div>
                             <p className="text-sm font-bold text-ink">{item.label}</p>
                             <p className="text-xs text-muted">{item.desc}</p>
@@ -954,8 +972,11 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                     </label>
                   ) : null}
 
-                  <p className="text-[11px] text-muted">
-                    ☁️ З акаунтом Google або Email ваш щоденник синхронізується в хмарі між усіма пристроями.
+                  <p className="flex items-center gap-1.5 text-[11px] text-muted">
+                    <Cloud className="size-3.5 shrink-0 text-brand-strong" aria-hidden="true" />
+                    <span>
+                      З акаунтом Google або Email ваш щоденник синхронізується в хмарі між усіма пристроями.
+                    </span>
                   </p>
                 </div>
 
@@ -983,7 +1004,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                     </span>
                   </div>
                   <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                    Вітаємо, {name.trim() || "Друже"}! 🎉
+                    Вітаємо, {name.trim() || "Друже"}
                   </h1>
                   <p className="mt-1 text-xs text-muted sm:text-sm">
                     Ваша персональна норма за формулою Міффліна — Сан Жеора:
@@ -1034,10 +1055,13 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-surface p-4 text-xs text-muted ring-1 ring-line">
-                  🌿 <strong className="text-ink">Чистий старт з 0:</strong> на сьогодні у вашому
-                  щоденнику зафіксовано <strong className="text-ink">0 спожитих калорій</strong>.
-                  Усі продукти рахуються на суху та сиру вагу для 100% наукової точності.
+                <div className="flex items-start gap-2.5 rounded-2xl bg-surface p-4 text-xs text-muted ring-1 ring-line">
+                  <Leaf className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden="true" />
+                  <span>
+                    <strong className="text-ink">Чистий старт з 0:</strong> на сьогодні у вашому
+                    щоденнику зафіксовано <strong className="text-ink">0 спожитих калорій</strong>.
+                    Усі продукти рахуються на суху та сиру вагу для 100% наукової точності.
+                  </span>
                 </div>
 
                 <div className="flex flex-col gap-2.5 pt-1">
@@ -1049,7 +1073,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                     className="w-full justify-center shadow-lg"
                   >
                     <span>
-                      {isSubmitting ? "Зберігаємо акаунт..." : "🚀 Відкрити мій щоденник Vitalio"}
+                      {isSubmitting ? "Зберігаємо акаунт..." : "Відкрити мій щоденник Vitalio"}
                     </span>
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Button>

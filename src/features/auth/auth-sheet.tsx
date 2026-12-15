@@ -204,9 +204,9 @@ function AuthSheetBody({
   ];
 
   const goalOptions: readonly SegmentOption<GoalType>[] = [
-    { value: "lose", label: "🔥 Схуднення (−20%)" },
-    { value: "maintain", label: "⚖️ Підтримка" },
-    { value: "gain", label: "💪 Набір (+10%)" },
+    { value: "lose", label: "Схуднення (−20%)" },
+    { value: "maintain", label: "Підтримка" },
+    { value: "gain", label: "Набір (+10%)" },
   ];
 
   const handleOAuthQuickFill = (provider: "Google" | "Apple") => {

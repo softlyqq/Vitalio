@@ -263,7 +263,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "auto-chicken-buckwheat",
     title: "Куряче філе (сире) + гречка (суха) + броколі",
-    tag: "⚡ Авто · Сира вага",
+    tag: "Авто · Сира вага",
     mode: "auto",
     baseReason: "Зважуємо до готування: сире філе (23.6г Б/100г) та суха гречка (68г В/100г)",
     specs: [
@@ -276,7 +276,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "auto-salmon-rice-salad",
     title: "Філе лосося (сире) + рис басматі (сухий) + овочі",
-    tag: "⚡ Омега-3 & Енергія",
+    tag: "Омега-3 & Енергія",
     mode: "auto",
     baseReason: "Сирий стейк лосося зберігає точний облік Омега-3 жирів, сухий рис — точні вуглеводи",
     specs: [
@@ -288,7 +288,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "auto-eggs-avocado-toast",
     title: "Сирі курячі яйця + авокадо + цільнозерновий тост",
-    tag: "⚡ Ситний баланс",
+    tag: "Ситний баланс",
     mode: "auto",
     baseReason: "Зважуємо яйця та м'якоть авокадо до приготування для 100% точності жирів і білка",
     specs: [
@@ -301,7 +301,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "auto-turkey-bulgur",
     title: "Філе індички (сире) + булгур (сухий) + свіжий огірок",
-    tag: "⚡ Чистий раціон",
+    tag: "Чистий раціон",
     mode: "auto",
     baseReason: "Сира індичка містить лише 1г жиру на 100г, а сухий булгур дає тривалу ситість",
     specs: [
@@ -314,7 +314,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "auto-shrimp-pasta-mozzarella",
     title: "Сирі креветки + сухі макарони твердих сортів + моцарела",
-    tag: "⚡ Середземноморський",
+    tag: "Середземноморський",
     mode: "auto",
     baseReason: "Суха вага пасти виключає похибку переварювання, сирі креветки дають чистий білок",
     specs: [
@@ -329,7 +329,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "quick-tuna-toast-bowl",
     title: "Тунець у власному соку (чиста вага) + тост + огірок",
-    tag: "⏱️ Без плити · 2 хв",
+    tag: "Без плити · 2 хв",
     mode: "quick",
     baseReason: "Зливаємо рідину й важимо чистий тунець (24г Б/100г) — готово за 1 хвилину",
     specs: [
@@ -341,7 +341,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "quick-cottage-berry-almonds",
     title: "Сир кисломолочний 5% + свіжа полуниця + сирий мигдаль",
-    tag: "⏱️ Без плити · Казеїн",
+    tag: "Без плити · Казеїн",
     mode: "quick",
     baseReason: "Нуль термічної обробки: точний баланс молочного білка, ягід та сирих горіхів",
     specs: [
@@ -353,7 +353,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "quick-hummus-mozzarella-bread",
     title: "Тост із хумусом, моцарелою та свіжими томатами",
-    tag: "⏱️ Без плити · Снек",
+    tag: "Без плити · Снек",
     mode: "quick",
     baseReason: "Швидкий середземноморський прийом їжі без варіння чи смаження",
     specs: [
@@ -366,7 +366,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "quick-whey-banana-almonds",
     title: "Сироватковий протеїн Whey (сухий скуп) + банан + мигдаль",
-    tag: "⏱️ Шейкер за 1 хв",
+    tag: "Шейкер за 1 хв",
     mode: "quick",
     baseReason: "Зважуємо сухий порошок протеїну (30–40г) + свіжий банан і сирі горіхи",
     specs: [
@@ -378,7 +378,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "quick-greek-muesli-orange",
     title: "Грецький йогурт 2% + сухі мюслі без цукру + апельсин",
-    tag: "⏱️ Свіжість за 1 хв",
+    tag: "Свіжість за 1 хв",
     mode: "quick",
     baseReason: "Сухі мюслі важаться точно до грама перед додаванням у грецький йогурт",
     specs: [
@@ -392,7 +392,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "prot-turkey-eggwhites-salad",
     title: "Сире філе індички + сирі яєчні білки + свіжі овочі",
-    tag: "💪 Ультра-білок (сира вага)",
+    tag: "Ультра-білок (сира вага)",
     mode: "protein",
     baseReason: "Чистий концентрат білка у сирому еквіваленті без похибок ужарювання",
     specs: [
@@ -405,7 +405,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "prot-whitefish-lentils-broccoli",
     title: "Сире філе білої риби (хек/тріска) + суха сочевиця + броколі",
-    tag: "💪 Жирів < 3 г",
+    tag: "Жирів < 3 г",
     mode: "protein",
     baseReason: "Сира біла риба (17.8г Б, 0.9г Ж) + суха сочевиця (24.6г Б на 100г сухої)",
     specs: [
@@ -417,7 +417,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "prot-tuna-cottage0-cucumber",
     title: "Тунець у власному соку + знежирений сир 0,2% + огірок",
-    tag: "💪 Сушка / Рекомпозиція",
+    tag: "Сушка / Рекомпозиція",
     mode: "protein",
     baseReason: "Майже 100% калорій надходить із чистого рибного та казеїнового білка",
     specs: [
@@ -429,7 +429,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "prot-chicken-quinoa-spinach",
     title: "Сире куряче філе + суха кіноа + свіжий шпинат",
-    tag: "💪 Повний амінопрофіль",
+    tag: "Повний амінопрофіль",
     mode: "protein",
     baseReason: "Сира куряча грудка (23.6г Б/100г) у поєднанні з сухою кіноа та зеленню",
     specs: [
@@ -441,7 +441,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "prot-beef-buckwheat-light",
     title: "Сира яловича вирізка + суха гречка + свіжі томати",
-    tag: "💪 Сила та гемове залізо",
+    tag: "Сила та гемове залізо",
     mode: "protein",
     baseReason: "Зважуємо сирий стейк яловичини (21.5г Б, 5г Ж) та суху гречку до варіння",
     specs: [
@@ -455,7 +455,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "sweet-syrniki-berry-yogurt",
     title: "Сирники (зважена сира маса) + грецький йогурт + полуниця",
-    tag: "🍓 Улюблений десерт",
+    tag: "Улюблений десерт",
     mode: "sweet",
     baseReason: "Рахуємо за сироim сирним тістом до пательні — 100% точність калорій і білка",
     specs: [
@@ -467,7 +467,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "sweet-trifle-banana-honey",
     title: "Грецький трайфл: йогурт 2% + сухі мюслі + банан + мед",
-    tag: "🍓 Ніжний трайфл",
+    tag: "Ніжний трайфл",
     mode: "sweet",
     baseReason: "Точна вага сухих мюслів і свіжого банана з натуральним медом",
     specs: [
@@ -480,7 +480,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "sweet-choco-protein-latte",
     title: "Протеїновий батончик + чорний шоколад 70% + латте",
-    tag: "🍓 Кав'ярня без зриву",
+    tag: "Кав'ярня без зриву",
     mode: "sweet",
     baseReason: "Ідеальна заміна тістечку: +25г білка і насичений смак темного какао",
     specs: [
@@ -492,7 +492,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "sweet-peanut-banana-oat",
     title: "Сухі вівсяні пластівці + банан + арахісова паста + ягоди",
-    tag: "🍓 Сніданок-десерт",
+    tag: "Сніданок-десерт",
     mode: "sweet",
     baseReason: "Важимо сухі пластівці (50–65г) до запарювання — жодної похибки від води",
     specs: [
@@ -505,7 +505,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "sweet-cottage-pear-walnuts",
     title: "Кисломолочний сир 5% + свіжа груша + мед + сирий волоський горіх",
-    tag: "🍓 Горіхово-грушевий боул",
+    tag: "Горіхово-грушевий боул",
     mode: "sweet",
     baseReason: "Поєднання казеїну, медової груші та Омега-3 із сирих волоських горіхів",
     specs: [
@@ -520,7 +520,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "hot-chicken-potato-mushrooms",
     title: "Печеня: сире куряче філе + сира картопля + сирі печериці",
-    tag: "🍲 Запікання (сира вага)",
+    tag: "Запікання (сира вага)",
     mode: "hot",
     baseReason: "Зважуємо сире м'ясо, очищену сиру картоплю та гриби перед відправкою в духовку",
     specs: [
@@ -533,7 +533,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "hot-beef-potato-salad",
     title: "Сира яловича вирізка + сира картопля + мікс свіжих овочів",
-    tag: "🍲 Ситна вечеря",
+    tag: "Ситна вечеря",
     mode: "hot",
     baseReason: "Точний облік за сироim м'ясом і сирою картоплею до варіння чи тушкування",
     specs: [
@@ -546,7 +546,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "hot-omelet-gouda-toast",
     title: "Сирі яйця на пательню + сир гауда + тост + свіжі томати",
-    tag: "🍲 Гаряча пательня",
+    tag: "Гаряча пательня",
     mode: "hot",
     baseReason: "Зважуємо сирі яйця та твердий сир до смаження — ідеальна точність КБЖУ",
     specs: [
@@ -559,7 +559,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "hot-salmon-sweetpotato-broccoli",
     title: "Сирий стейк лосося + сирий батат + сира броколі (під духовку)",
-    tag: "🍲 Ресторанна подача",
+    tag: "Ресторанна подача",
     mode: "hot",
     baseReason: "Усі 3 компоненти зважуються сирими перед запіканням на пергаменті",
     specs: [
@@ -571,7 +571,7 @@ const CHEF_BLUEPRINTS: readonly Blueprint[] = [
   {
     id: "hot-pelmeni-salad-balanced",
     title: "Пельмені з індичкою (вага заморожених сирих) + сметана + овочі",
-    tag: "🍲 Комфорт-фуд (сира вага)",
+    tag: "Комфорт-фуд (сира вага)",
     mode: "hot",
     baseReason: "Пельмені завжди важаться замороженими ДО кидання в окріп",
     specs: [
@@ -758,7 +758,7 @@ export function buildCustomFridgeRecommendation(
   return {
     id: `custom-fridge-${selected.map((f) => f.id).join("-")}`,
     title: `З ваших продуктів (сира/суха вага): ${selected.map((f) => f.name.split(" ")[0]).join(" + ")}`,
-    tag: "🎯 Під ваш запит",
+    tag: "Під ваш запит",
     reason: `Грамаж сирих/сухих продуктів розраховано під ваш залишок (${solved.total.protein}г Б · ${solved.total.fat}г Ж · ${solved.total.carbs}г В)`,
     matchScore: solved.matchScore,
     items: solved.items,

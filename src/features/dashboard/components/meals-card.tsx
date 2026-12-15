@@ -79,7 +79,7 @@ export function MealsCard({ entries, dailyGoalKcal, onAdd, className }: MealsCar
                           title="Досягнуто лейциновий поріг синтезу білка (≥28 г білка за прийом)"
                           className="rounded-full bg-protein-soft px-1.5 py-0.5 text-[10px] font-bold text-protein"
                         >
-                          💪 MPS 30г+
+                          MPS 30г+
                         </span>
                       ) : mealEntries.length > 0 ? (
                         <span className="rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-bold text-muted">

@@ -2,14 +2,18 @@
 
 import {
   Activity,
+  AlertTriangle,
   Award,
   CalendarCheck2,
+  CheckCircle2,
   Compass,
   Droplets,
+  Dumbbell,
   Flame,
   Scale,
   Share2,
   Sparkles,
+  Target,
   TrendingDown,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -258,8 +262,8 @@ function ProgressContent({ today }: { today: ISODate }) {
 
   const handleShareWeeklyDigest = async () => {
     const reportText = [
-      `📊 Мій тижневий підсумок у Vitalio:`,
-      `• Серія без пропусків: ${streak} дн. 🔥`,
+      `Мій тижневий підсумок у Vitalio:`,
+      `• Серія без пропусків: ${streak} дн.`,
       `• Середній калораж: ${avgKcal} ккал / день (норма ${targets.kcal})`,
       `• Середній білок: ${avgProtein} г · Вода: ${avgWater} мл`,
       `• Поточна вага: ${latestWeight} кг (${weightDelta <= 0 ? weightDelta : `+${weightDelta}`} кг)`,
@@ -359,12 +363,13 @@ function ProgressContent({ today }: { today: ISODate }) {
       >
         {(
           [
-            { id: "charts", label: "📉 Графіки ваги та калорій", badge: `${daysCount} дн.` },
-            { id: "forecast", label: "🔮 Прогноз цілі та TDEE", badge: format.dayNumber(targetDateISO) },
-            { id: "habits", label: "🏆 Челенджі та Wrapped", badge: `${consistencyScore}%` },
+            { id: "charts", label: "Графіки ваги та калорій", icon: TrendingDown, badge: `${daysCount} дн.` },
+            { id: "forecast", label: "Прогноз цілі та TDEE", icon: Compass, badge: format.dayNumber(targetDateISO) },
+            { id: "habits", label: "Челенджі та Wrapped", icon: Award, badge: `${consistencyScore}%` },
           ] as const
         ).map((tab) => {
           const active = subTab === tab.id;
+          const TabIcon = tab.icon;
           return (
             <button
               key={tab.id}
@@ -379,7 +384,13 @@ function ProgressContent({ today }: { today: ISODate }) {
                   : "text-muted hover:text-ink",
               )}
             >
-              <span>{tab.label}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <TabIcon
+                  className={cn("size-3.5 shrink-0", active ? "text-brand-strong" : "text-muted")}
+                  aria-hidden="true"
+                />
+                <span>{tab.label}</span>
+              </span>
               <span
                 className={cn(
                   "rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums",
@@ -568,10 +579,22 @@ function ProgressContent({ today }: { today: ISODate }) {
                 />
               </div>
 
-              <p className="text-xs text-muted">
-                {weeklyRateKg <= 0.85
-                  ? "✅ Фізіологічно безпечний темп: максимальне збереження сухої м'язової маси без гормонального стресу."
-                  : "⚠️ Досить агресивний темп (>0.85 кг/тиждень) — тримайте білок не нижче 2.0 г/кг сирої ваги."}
+              <p className="flex items-start gap-2 text-xs text-muted">
+                {weeklyRateKg <= 0.85 ? (
+                  <>
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden="true" />
+                    <span>
+                      Фізіологічно безпечний темп: максимальне збереження сухої м&apos;язової маси без гормонального стресу.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-500" aria-hidden="true" />
+                    <span>
+                      Досить агресивний темп (&gt;0.85 кг/тиждень) — тримайте білок не нижче 2.0 г/кг сирої ваги.
+                    </span>
+                  </>
+                )}
               </p>
             </div>
           </Card>
@@ -615,10 +638,13 @@ function ProgressContent({ today }: { today: ISODate }) {
               </span>
             </div>
 
-            <div className="mt-3 rounded-2xl bg-water-soft/60 p-3 text-xs text-muted">
-              <strong className="text-ink">💧 Чому вага може стрибати зранку:</strong>{" "}
-              {"1 г вуглеводів зв'язує у м'язах ~3–4 г води, а щоб набрати 1 кг справжнього жиру, потрібен профіцит у "}
-              <strong>7 700 ккал</strong>. Оцінюйте тренд ваги за 7–14 днів!
+            <div className="mt-3 flex items-start gap-2 rounded-2xl bg-water-soft/60 p-3 text-xs text-muted">
+              <Droplets className="mt-0.5 size-4 shrink-0 text-water" aria-hidden="true" />
+              <span>
+                <strong className="text-ink">Чому вага може стрибати зранку:</strong>{" "}
+                {"1 г вуглеводів зв'язує у м'язах ~3–4 г води, а щоб набрати 1 кг справжнього жиру, потрібен профіцит у "}
+                <strong>7 700 ккал</strong>. Оцінюйте тренд ваги за 7–14 днів!
+              </span>
             </div>
           </Card>
         </div>
@@ -654,25 +680,37 @@ function ProgressContent({ today }: { today: ISODate }) {
 
             <div className="mt-4 flex flex-col gap-2">
               <div className="flex items-center justify-between rounded-2xl bg-sunken px-3.5 py-2.5 text-xs">
-                <span className="font-semibold">🔥 Серія 7+ днів без пропусків</span>
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  <Flame className="size-4 text-carbs" aria-hidden="true" />
+                  <span>Серія 7+ днів без пропусків</span>
+                </span>
                 <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-bold text-brand-strong tabular-nums">
                   {streak >= 7 ? "Виконано" : `${streak}/7 дн.`}
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-2xl bg-sunken px-3.5 py-2.5 text-xs">
-                <span className="font-semibold">💪 Білковий тиждень (норма 5+ дн.)</span>
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  <Dumbbell className="size-4 text-protein" aria-hidden="true" />
+                  <span>Білковий тиждень (норма 5+ дн.)</span>
+                </span>
                 <span className="rounded-full bg-protein-soft px-2.5 py-0.5 font-bold text-protein tabular-nums">
                   {proteinGoalDays}/7 дн.
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-2xl bg-sunken px-3.5 py-2.5 text-xs">
-                <span className="font-semibold">💧 Водний баланс ({targets.waterMl} мл)</span>
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  <Droplets className="size-4 text-water" aria-hidden="true" />
+                  <span>Водний баланс ({targets.waterMl} мл)</span>
+                </span>
                 <span className="rounded-full bg-water-soft px-2.5 py-0.5 font-bold text-water tabular-nums">
                   {waterGoalDays}/7 дн.
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-2xl bg-sunken px-3.5 py-2.5 text-xs">
-                <span className="font-semibold">🎯 Точність калорій (±12% від цілі)</span>
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  <Target className="size-4 text-fat" aria-hidden="true" />
+                  <span>Точність калорій (±12% від цілі)</span>
+                </span>
                 <span className="rounded-full bg-fat-soft px-2.5 py-0.5 font-bold text-fat tabular-nums">
                   {calorieGoalDays}/7 дн.
                 </span>

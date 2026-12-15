@@ -38,11 +38,11 @@ import type {
 const GEMINI_KEY_STORAGE = "vitalio:gemini-key:v1";
 
 const PREFERENCE_TABS: readonly { value: ChefPreference; label: string }[] = [
-  { value: "auto", label: "⚡ Авто-баланс" },
-  { value: "quick", label: "⏱️ Без плити (2 хв)" },
-  { value: "protein", label: "💪 Чистий білок" },
-  { value: "sweet", label: "🍓 Хочу солодке" },
-  { value: "hot", label: "🍲 Гаряча страва" },
+  { value: "auto", label: "Авто-баланс" },
+  { value: "quick", label: "Без плити (2 хв)" },
+  { value: "protein", label: "Чистий білок" },
+  { value: "sweet", label: "Солодке" },
+  { value: "hot", label: "Гаряча страва" },
 ];
 
 interface SmartChefCardProps {
