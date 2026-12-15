@@ -599,10 +599,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => {
-                          setGoal(item.id);
-                          setStep(2);
-                        }}
+                        onClick={() => setGoal(item.id)}
                         className={cn(
                           "flex items-start gap-4 rounded-3xl p-4.5 text-left transition-all",
                           active
@@ -637,6 +634,13 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                       </button>
                     );
                   })}
+                </div>
+
+                <div className="flex items-center justify-end pt-2">
+                  <Button variant="primary" size="md" onClick={() => setStep(2)}>
+                    <span>Продовжити</span>
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Button>
                 </div>
               </div>
             ) : null}
@@ -822,10 +826,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => {
-                          setActivity(item.id);
-                          setStep(5);
-                        }}
+                        onClick={() => setActivity(item.id)}
                         className={cn(
                           "flex items-center justify-between gap-3.5 rounded-2xl p-4 text-left transition-all",
                           active
@@ -859,6 +860,10 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                   <Button variant="ghost" size="sm" onClick={() => setStep(3)}>
                     <ArrowLeft className="size-4" aria-hidden="true" />
                     <span>Назад</span>
+                  </Button>
+                  <Button variant="primary" size="md" onClick={() => setStep(5)}>
+                    <span>Наступний крок</span>
+                    <ArrowRight className="size-4" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
