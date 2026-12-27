@@ -5,7 +5,6 @@ import {
   Armchair,
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Cloud,
   Dumbbell,
   Eye,
@@ -14,11 +13,9 @@ import {
   Footprints,
   Info,
   KeyRound,
-  Leaf,
   LogIn,
   Mail,
   Scale,
-  Sparkles,
   Target,
   User,
   UserPlus,
@@ -505,8 +502,8 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-canvas text-ink">
-      {/* Верхня панель (Бренд + Перемикач входу/квізу + Тема) */}
-      <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-line bg-surface/80 px-4 backdrop-blur-md sm:px-8">
+      {/* Верхня панель */}
+      <header className="sticky top-0 z-20 flex h-14 w-full items-center justify-between border-b border-line bg-bg/90 px-4 backdrop-blur-md sm:px-8">
         <Wordmark />
 
         <div className="flex items-center gap-2">
@@ -517,9 +514,9 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                 setErrorText(null);
                 setMode("login");
               }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-bold text-muted ring-1 ring-line transition-colors hover:bg-raised hover:text-ink"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-raised"
             >
-              <LogIn className="size-3.5 text-brand-strong" aria-hidden="true" />
+              <LogIn className="size-3.5 text-muted" aria-hidden="true" />
               <span>Увійти</span>
             </button>
           ) : (
@@ -529,20 +526,20 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                 setErrorText(null);
                 setMode("quiz");
               }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-bold text-muted ring-1 ring-line transition-colors hover:bg-raised hover:text-ink"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-raised"
             >
-              <UserPlus className="size-3.5 text-brand-strong" aria-hidden="true" />
-              <span>Реєстрація / Ціль</span>
+              <UserPlus className="size-3.5 text-muted" aria-hidden="true" />
+              <span>Реєстрація</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={handleSkipToApp}
-            className="inline-flex h-9 items-center gap-1 rounded-full bg-surface px-3 text-xs font-semibold text-muted ring-1 ring-line transition-colors hover:bg-raised hover:text-ink"
-            title="Перейти до щоденника (Чистий старт з 0)"
+            className="inline-flex h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+            title="Перейти до щоденника"
           >
-            <span>До додатку</span>
+            <span>Пропустити</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </button>
 
@@ -551,21 +548,25 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
       </header>
 
       {/* Головний контейнер по центру екрана */}
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-8 sm:px-6">
+      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-8 sm:px-6">
         {mode === "quiz" ? (
-          <div className="flex flex-col gap-5">
-            {/* Прогрес опитування (1..6) */}
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-sunken px-4 py-2.5 text-xs font-semibold text-muted ring-1 ring-line">
-              <span className="font-bold text-ink">Крок {step} з 6</span>
-              <div className="flex h-1.5 flex-1 max-w-48 overflow-hidden rounded-full bg-line">
-                <div
-                  className="h-full bg-brand-strong transition-all duration-300"
-                  style={{ width: `${(step / 6) * 100}%` }}
-                />
+          <div className="flex flex-col gap-6">
+            {/* Тонкий 6-сегментний індикатор прогресу */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between font-mono text-xs text-muted">
+                <span>Крок 0{step} / 06</span>
               </div>
-              <span className="tabular-nums font-bold text-ink">
-                {Math.round((step / 6) * 100)}%
-              </span>
+              <div className="grid grid-cols-6 gap-1.5">
+                {[1, 2, 3, 4, 5, 6].map((idx) => (
+                  <span
+                    key={idx}
+                    className={cn(
+                      "h-1 rounded-full transition-colors",
+                      idx <= step ? "bg-ink" : "bg-raised",
+                    )}
+                  />
+                ))}
+              </div>
             </div>
 
             {errorText ? (
@@ -578,20 +579,15 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
             {step === 1 ? (
               <div className="flex flex-col gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-brand-strong">
-                    <Sparkles className="size-3" />
-                    Крок 1 · Ваша мета
-                  </span>
-                  <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                    Яка ваша головна ціль?
+                  <h1 className="text-2xl font-semibold tracking-tight text-ink">
+                    Оберіть ціль
                   </h1>
-                  <p className="mt-1.5 text-xs text-muted sm:text-sm">
-                    Ми розрахуємо баланс калорій, білків, жирів і вуглеводів під ваше індивідуальне
-                    завдання.
+                  <p className="mt-1 text-sm text-muted">
+                    Розрахунок добової норми калорій та БЖВ.
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-3 pt-1">
+                <div className="flex flex-col gap-2">
                   {GOAL_OPTIONS.map((item) => {
                     const active = goal === item.id;
                     const Icon = item.icon;
@@ -601,33 +597,21 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                         type="button"
                         onClick={() => setGoal(item.id)}
                         className={cn(
-                          "flex items-start gap-4 rounded-3xl p-4.5 text-left transition-all",
+                          "flex items-start gap-3.5 rounded-card border p-4 text-left transition-colors",
                           active
-                            ? "bg-surface shadow-card ring-2 ring-brand-strong"
-                            : "bg-sunken hover:bg-raised ring-1 ring-line",
+                            ? "border-ink bg-raised"
+                            : "border-line bg-surface hover:bg-raised/60",
                         )}
                       >
-                        <span
-                          className={cn(
-                            "grid size-12 shrink-0 place-items-center rounded-2xl bg-surface ring-1 ring-line",
-                            item.accent,
-                          )}
-                        >
-                          <Icon className="size-6" aria-hidden="true" />
-                        </span>
+                        <Icon className="mt-0.5 size-4 shrink-0 text-muted" strokeWidth={1.75} aria-hidden="true" />
                         <div className="flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-base font-bold text-ink">{item.label}</span>
-                            <span
-                              className={cn(
-                                "rounded-full px-2.5 py-0.5 text-[10px] font-bold",
-                                item.badgeBg,
-                              )}
-                            >
+                            <span className="text-sm font-semibold text-ink">{item.label}</span>
+                            <span className="font-mono text-[11px] text-muted">
                               {item.badge}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-muted leading-relaxed sm:text-sm">
+                          <p className="mt-1 text-xs leading-relaxed text-muted">
                             {item.desc}
                           </p>
                         </div>
@@ -992,7 +976,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
                   </Button>
                   <Button variant="primary" size="md" onClick={handleNextFromStep5}>
                     <span>Розрахувати план</span>
-                    <Sparkles className="size-4" aria-hidden="true" />
+                    <ArrowRight className="size-4" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
@@ -1001,90 +985,66 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
             {/* КРОК 6: ПЕРСОНАЛЬНИЙ ПЛАН ГОТОВИЙ */}
             {step === 6 ? (
               <div className="flex flex-col gap-5">
-                <div className="rounded-3xl bg-brand-soft/80 p-6 ring-1 ring-brand-strong/20">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-brand-strong px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-on-brand">
-                      <CheckCircle2 className="size-3" aria-hidden="true" />
-                      План сформовано
-                    </span>
-                  </div>
-                  <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                    Вітаємо, {name.trim() || "Друже"}
-                  </h1>
-                  <p className="mt-1 text-xs text-muted sm:text-sm">
-                    Ваша персональна норма за формулою Міффліна — Сан Жеора:
+                <div className="rounded-card border border-line bg-surface p-6">
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted">
+                    Розрахована норма · {name.trim() || "Профіль"}
                   </p>
 
-                  <div className="mt-4 flex items-baseline gap-2">
-                    <span className="text-4xl font-extrabold tracking-tight text-ink tabular-nums sm:text-5xl">
+                  <div className="mt-3 flex items-baseline gap-2.5">
+                    <span className="font-mono text-5xl font-semibold tracking-[-0.04em] text-ink tabular-nums">
                       <AnimatedNumber value={targets.kcal} />
                     </span>
-                    <span className="text-sm font-bold text-muted">ккал / день</span>
+                    <span className="text-sm text-muted">ккал / день</span>
                   </div>
-                  <p className="mt-1 text-xs text-muted">
-                    Базальний обмін (BMR): <strong className="text-ink">{targets.bmr} ккал</strong> ·
-                    Витрати (TDEE): <strong className="text-ink">{targets.tdee} ккал</strong>
+
+                  <p className="mt-2 font-mono text-xs text-muted tabular-nums">
+                    BMR {targets.bmr} ккал · TDEE {targets.tdee} ккал
                   </p>
-                </div>
 
-                {/* Макронутрієнти */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-2xl bg-sunken p-3.5">
-                    <span className="text-xs font-bold text-protein">Білки</span>
-                    <p className="mt-0.5 text-xl font-bold tabular-nums text-ink">
-                      {targets.protein} г
-                    </p>
-                    <p className="text-[11px] text-muted">{targets.protein * 4} ккал</p>
-                  </div>
-
-                  <div className="rounded-2xl bg-sunken p-3.5">
-                    <span className="text-xs font-bold text-fat">Жири</span>
-                    <p className="mt-0.5 text-xl font-bold tabular-nums text-ink">{targets.fat} г</p>
-                    <p className="text-[11px] text-muted">{targets.fat * 9} ккал</p>
-                  </div>
-
-                  <div className="rounded-2xl bg-sunken p-3.5">
-                    <span className="text-xs font-bold text-carbs">Вуглеводи</span>
-                    <p className="mt-0.5 text-xl font-bold tabular-nums text-ink">
-                      {targets.carbs} г
-                    </p>
-                    <p className="text-[11px] text-muted">{targets.carbs * 4} ккал</p>
-                  </div>
-
-                  <div className="rounded-2xl bg-sunken p-3.5">
-                    <span className="text-xs font-bold text-water">Вода</span>
-                    <p className="mt-0.5 text-xl font-bold tabular-nums text-ink">
-                      {targets.waterMl} мл
-                    </p>
-                    <p className="text-[11px] text-muted">33 мл × кг</p>
+                  <div className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-4 sm:grid-cols-4">
+                    <div>
+                      <span className="text-[11px] uppercase tracking-wider text-muted">Білки</span>
+                      <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
+                        {targets.protein} г
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[11px] uppercase tracking-wider text-muted">Жири</span>
+                      <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
+                        {targets.fat} г
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[11px] uppercase tracking-wider text-muted">Вуглеводи</span>
+                      <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
+                        {targets.carbs} г
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[11px] uppercase tracking-wider text-muted">Вода</span>
+                      <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
+                        {targets.waterMl} мл
+                      </p>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2.5 rounded-2xl bg-surface p-4 text-xs text-muted ring-1 ring-line">
-                  <Leaf className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden="true" />
-                  <span>
-                    <strong className="text-ink">Чистий старт з 0:</strong> на сьогодні у вашому
-                    щоденнику зафіксовано <strong className="text-ink">0 спожитих калорій</strong>.
-                    Усі продукти рахуються на суху та сиру вагу для 100% наукової точності.
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-2.5 pt-1">
+                <div className="flex flex-col gap-2">
                   <Button
                     variant="primary"
                     size="lg"
                     disabled={isSubmitting}
                     onClick={() => void handleFinishQuiz()}
-                    className="w-full justify-center shadow-lg"
+                    className="w-full justify-center"
                   >
                     <span>
-                      {isSubmitting ? "Зберігаємо акаунт..." : "Відкрити мій щоденник Vitalio"}
+                      {isSubmitting ? "Зберігаємо..." : "Відкрити щоденник"}
                     </span>
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Button>
 
                   <Button variant="ghost" size="sm" onClick={() => setStep(5)} className="justify-center">
-                    <span>← Змінити параметри</span>
+                    <span>← Назад до параметрів</span>
                   </Button>
                 </div>
               </div>

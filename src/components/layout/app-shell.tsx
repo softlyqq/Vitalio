@@ -107,9 +107,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh md:pl-64">
+    <div className="min-h-dvh bg-bg md:pl-56">
       <Sidebar />
-      <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(8.5rem+var(--safe-bottom))] pt-[calc(1rem+var(--safe-top))] md:px-8 md:pb-16 md:pt-8">
+      <main className="mx-auto w-full max-w-5xl px-4 pb-[calc(7.5rem+var(--safe-bottom))] pt-[calc(1rem+var(--safe-top))] md:px-8 md:pb-14 md:pt-8">
         {activeTab === "home" ? <DashboardScreen /> : null}
         {activeTab === "diary" ? <DiaryScreen /> : null}
         {activeTab === "progress" ? <ProgressScreen /> : null}

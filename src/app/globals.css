@@ -48,39 +48,39 @@
 }
 
 .dark {
-  /* Глибокий обсидіановий чорний (#050505) із чіткими графітовими поверхнями та тонкими контурами. */
-  --bg: #050505;
-  --surface: #0d0d0d;
-  --surface-sunken: #080808;
-  --surface-raised: #161616;
-  --ink: #f4f4f2;
-  --ink-muted: #8e8e8a;
-  --ink-subtle: #5e5e5a;
+  /* Чистий чорний (#000000) та тонкі архітектурні поверхні (#0a0a0a) в дусі Linear / Vercel. */
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-sunken: #050505;
+  --surface-raised: #141414;
+  --ink: #ededed;
+  --ink-muted: #888888;
+  --ink-subtle: #555555;
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.16);
 
-  --brand: #f4f4f2;
-  --brand-strong: #f4f4f2;
-  --brand-soft: #171717;
-  --on-brand: #050505;
+  --brand: #ededed;
+  --brand-strong: #ededed;
+  --brand-soft: #161616;
+  --on-brand: #000000;
 
-  --protein: #8d97c8;
-  --protein-soft: #15161c;
-  --fat: #c7a75f;
-  --fat-soft: #1b1812;
-  --carbs: #c78676;
-  --carbs-soft: #1d1513;
-  --water: #7ea6c2;
-  --water-soft: #12181d;
+  --protein: #93a3d8;
+  --protein-soft: #12141a;
+  --fat: #c9ab67;
+  --fat-soft: #17150f;
+  --carbs: #c88777;
+  --carbs-soft: #191210;
+  --water: #7ea8c4;
+  --water-soft: #101519;
 
-  --danger: #e06f5e;
-  --warning: #d3a24c;
+  --danger: #e5484d;
+  --warning: #ffb224;
 
-  --glass: rgb(10 10 10 / 0.82);
-  --scrim: rgb(0 0 0 / 0.72);
+  --glass: rgb(5 5 5 / 0.86);
+  --scrim: rgb(0 0 0 / 0.78);
 
   --elev-card: none;
-  --elev-float: 0 24px 64px -16px rgb(0 0 0 / 0.9);
+  --elev-float: 0 16px 48px rgb(0 0 0 / 0.9);
 }
 
 @theme inline {
@@ -114,12 +114,12 @@
   --color-glass: var(--glass);
   --color-scrim: var(--scrim);
 
-  --radius-card: 1.125rem;
-  --radius-control: 0.75rem;
-  /* Стриманіші скруглення по всьому застосунку (замість «бульбашкових» AI-радіусів). */
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.875rem;
-  --radius-3xl: 1.125rem;
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+  /* Строга геометрія замість пухких заокруглень. */
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
 
   --shadow-card: var(--elev-card);
   --shadow-float: var(--elev-float);

@@ -1,11 +1,9 @@
 "use client";
 
-import { Flame, Target, Utensils } from "lucide-react";
-import type { ReactNode } from "react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Card, CardHeader } from "@/components/ui/card";
-import { ProgressRing } from "@/components/ui/progress-ring";
 import { useT } from "@/i18n";
+import { cn } from "@/lib/cn";
 import { progressRatio } from "@/lib/nutrition";
 
 interface CaloriesCardProps {
@@ -15,52 +13,76 @@ interface CaloriesCardProps {
   className?: string;
 }
 
-function Stat({ icon, label, value, unit }: { icon: ReactNode; label: string; value: number; unit: string }) {
-  return (
-    <div className="flex items-center gap-3 rounded-2xl bg-sunken px-3.5 py-3 sm:min-w-44">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-ink ring-1 ring-line">{icon}</span>
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-muted">{label}</p>
-        <p className="text-base font-bold leading-tight">
-          <AnimatedNumber value={value} />
-          <span className="ml-1 text-xs font-medium text-muted">{unit}</span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export function CaloriesCard({ goal, eaten, burned, className }: CaloriesCardProps) {
   const t = useT();
   const budget = goal + burned;
   const remaining = Math.round(budget - eaten);
   const isOver = remaining < 0;
+  const pct = Math.min(100, Math.round(progressRatio(eaten, budget) * 100));
 
   return (
-    <Card aria-labelledby="calories-title" className={className}>
-      <CardHeader title={t.dashboard.calories.title} titleId="calories-title" />
-      <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-around">
-        <ProgressRing
-          progress={progressRatio(eaten, budget)}
-          color={isOver ? "var(--carbs)" : "var(--brand)"}
-          label={t.dashboard.calories.ringLabel(Math.round(eaten), Math.round(budget))}
-        >
-          <div className="flex flex-col items-center">
-            <span className="text-[3.25rem] font-bold leading-none tracking-tight">
-              <AnimatedNumber value={Math.abs(remaining)} />
+    <Card aria-labelledby="calories-title" className={cn("flex flex-col justify-between", className)}>
+      <div>
+        <CardHeader
+          title={t.dashboard.calories.title}
+          titleId="calories-title"
+          action={
+            <span className="font-mono text-xs text-muted tabular-nums">
+              {pct}%
             </span>
-            <span className="mt-1.5 text-sm font-medium text-muted">
-              {t.common.kcal} {isOver ? t.dashboard.calories.over : t.dashboard.calories.remaining}
-            </span>
-          </div>
-        </ProgressRing>
+          }
+        />
 
-        <div className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:grid-cols-1 sm:gap-3">
-          <Stat icon={<Utensils className="size-[1.125rem]" aria-hidden="true" />} label={t.dashboard.calories.eaten} value={eaten} unit={t.common.kcal} />
-          <Stat icon={<Flame className="size-[1.125rem] text-carbs" aria-hidden="true" />} label={t.dashboard.calories.burned} value={burned} unit={t.common.kcal} />
-          <Stat icon={<Target className="size-[1.125rem] text-brand-strong" aria-hidden="true" />} label={t.dashboard.calories.goal} value={goal} unit={t.common.kcal} />
+        <div className="mt-1 flex items-baseline gap-2.5">
+          <span className="font-mono text-5xl font-semibold leading-none tracking-[-0.04em] text-ink tabular-nums sm:text-[3.5rem]">
+            <AnimatedNumber value={Math.abs(remaining)} />
+          </span>
+          <span className="text-sm text-muted">
+            {t.common.kcal} {isOver ? t.dashboard.calories.over : t.dashboard.calories.remaining}
+          </span>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-label={t.dashboard.calories.ringLabel(Math.round(eaten), Math.round(budget))}
+          aria-valuemin={0}
+          aria-valuemax={Math.max(1, Math.round(budget))}
+          aria-valuenow={Math.round(eaten)}
+          className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-raised"
+        >
+          <div
+            style={{ width: `${pct}%` }}
+            className={cn(
+              "h-full transition-[width] duration-300",
+              isOver ? "bg-danger" : "bg-ink",
+            )}
+          />
         </div>
       </div>
+
+      <dl className="mt-6 grid grid-cols-3 divide-x divide-line border-t border-line pt-4">
+        <div className="pr-3">
+          <dt className="text-[11px] uppercase tracking-wider text-muted">{t.dashboard.calories.eaten}</dt>
+          <dd className="mt-1 font-mono text-base font-semibold text-ink tabular-nums">
+            <AnimatedNumber value={Math.round(eaten)} />
+            <span className="ml-1 font-sans text-xs font-normal text-muted">{t.common.kcal}</span>
+          </dd>
+        </div>
+        <div className="px-3">
+          <dt className="text-[11px] uppercase tracking-wider text-muted">{t.dashboard.calories.burned}</dt>
+          <dd className="mt-1 font-mono text-base font-semibold text-ink tabular-nums">
+            <AnimatedNumber value={Math.round(burned)} />
+            <span className="ml-1 font-sans text-xs font-normal text-muted">{t.common.kcal}</span>
+          </dd>
+        </div>
+        <div className="pl-3">
+          <dt className="text-[11px] uppercase tracking-wider text-muted">{t.dashboard.calories.goal}</dt>
+          <dd className="mt-1 font-mono text-base font-semibold text-ink tabular-nums">
+            <AnimatedNumber value={Math.round(goal)} />
+            <span className="ml-1 font-sans text-xs font-normal text-muted">{t.common.kcal}</span>
+          </dd>
+        </div>
+      </dl>
     </Card>
   );
 }

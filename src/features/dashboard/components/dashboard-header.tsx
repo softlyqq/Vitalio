@@ -1,10 +1,10 @@
 "use client";
 
-import { SlidersHorizontal, UserPlus } from "lucide-react";
+import { Plus, UserPlus } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { useDateFormatters } from "@/hooks/use-formatters";
-import { useT } from "@/i18n";
 import { useUiStore } from "@/stores/ui-store";
 import type { ISODate } from "@/types/domain";
 
@@ -13,60 +13,41 @@ interface DashboardHeaderProps {
   date: ISODate;
 }
 
-function greetingKey(hour: number): "morning" | "day" | "evening" | "night" {
-  if (hour >= 5 && hour < 12) return "morning";
-  if (hour >= 12 && hour < 18) return "day";
-  if (hour >= 18 && hour < 23) return "evening";
-  return "night";
-}
-
 export function DashboardHeader({ name, date }: DashboardHeaderProps) {
-  const t = useT();
   const format = useDateFormatters();
   const openAuthModal = useUiStore((state) => state.openAuthModal);
-  const openWelcomeModal = useUiStore((state) => state.openWelcomeModal);
+  const openAddFood = useUiStore((state) => state.openAddFood);
   const authEmail = useUiStore((state) => state.authEmail);
-  const greeting = t.greeting[greetingKey(new Date().getHours())];
 
-  const isGuest = !authEmail && (!name || name === "Користувач" || name === "Дмитро");
-  const headline = isGuest ? greeting : `${greeting}, ${name}`;
+  const hasCustomName = Boolean(name && name !== "Користувач" && name !== "Дмитро");
+  const headline = hasCustomName ? `Огляд · ${name}` : "Огляд дня";
 
   return (
-    <header className="flex items-center justify-between gap-4">
+    <header className="flex items-center justify-between gap-4 border-b border-line pb-4">
       <div className="flex min-w-0 items-center gap-3">
         <LogoMark className="md:hidden" />
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium uppercase tracking-wider text-muted">
-            {format.full(date)}
-          </p>
-          <h1 className="mt-0.5 truncate text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
+          <h1 className="truncate text-xl font-semibold tracking-tight text-ink sm:text-2xl">
             {headline}
           </h1>
+          <p className="mt-0.5 truncate text-xs text-muted">{format.full(date)}</p>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <button
-          type="button"
-          onClick={openWelcomeModal}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-surface px-3 text-xs font-medium text-ink ring-1 ring-line transition-colors hover:bg-raised"
-          title="Параметри тіла та розрахунок норми КБЖУ"
-        >
-          <SlidersHorizontal className="size-3.5 text-muted" aria-hidden="true" />
-          <span className="hidden sm:inline">Ціль</span>
-        </button>
 
+      <div className="flex shrink-0 items-center gap-2">
         {!authEmail ? (
-          <button
-            type="button"
-            onClick={() => openAuthModal("register")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand-strong px-3.5 text-xs font-semibold text-on-brand transition-opacity hover:opacity-90"
-          >
-            <UserPlus className="size-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Увійти</span>
-            <span className="sm:hidden">Вхід</span>
-          </button>
+          <Button variant="secondary" size="sm" onClick={() => openAuthModal("login")}>
+            <UserPlus className="size-3.5 text-muted" aria-hidden="true" />
+            <span>Увійти</span>
+          </Button>
         ) : null}
-        <ThemeToggle />
+        <Button variant="primary" size="sm" onClick={() => openAddFood()} className="hidden sm:inline-flex">
+          <Plus className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+          <span>Записати їжу</span>
+        </Button>
+        <div className="md:hidden">
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

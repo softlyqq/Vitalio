@@ -1,24 +1,11 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  ChefHat,
-  Dumbbell,
-  Flame,
-  Moon,
-  Salad,
-  Scale,
-  ShoppingBag,
-  Target,
-  Timer,
-  Utensils,
-  Wheat,
-} from "lucide-react";
+import { Dumbbell, Timer } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
 import { CaloriesCard } from "@/features/dashboard/components/calories-card";
+import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
 import { DashboardSkeleton } from "@/features/dashboard/components/dashboard-skeleton";
 import { DateStrip } from "@/features/dashboard/components/date-strip";
 import { FastingCard } from "@/features/dashboard/components/fasting-card";
@@ -37,7 +24,6 @@ import { useT } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { addDays } from "@/lib/date";
 import { sumNutrition } from "@/lib/nutrition";
-import { analyzeDayIntake, evaluateDietQuality } from "@/lib/smart-chef";
 import { computeStreak } from "@/lib/streak";
 import { applyDayCycleToTargets, useUiStore, type DayCycleMode } from "@/stores/ui-store";
 import type { ISODate } from "@/types/domain";
@@ -48,22 +34,20 @@ const SUMMARY_DAYS_AHEAD = 3;
 const WORKOUT_PRESETS = [
   { label: "Ходьба 30 хв", kcal: 160 },
   { label: "Силове 45 хв", kcal: 320 },
-  { label: "Кардіо / Біг", kcal: 450 },
+  { label: "Кардіо 45 хв", kcal: 450 },
 ] as const;
 
 const DAY_CYCLE_OPTIONS: readonly {
   mode: DayCycleMode;
   label: string;
-  badge: string;
-  icon: typeof Scale;
 }[] = [
-  { mode: "base", label: "Базовий день", badge: "100%", icon: Scale },
-  { mode: "training", label: "Тренування", badge: "+10% ккал / +В", icon: Dumbbell },
-  { mode: "rest", label: "Відпочинок", badge: "-8% ккал / +Ж", icon: Moon },
-  { mode: "refeed", label: "Рефід / Вихідний", badge: "+15% ккал", icon: Utensils },
+  { mode: "base", label: "База" },
+  { mode: "training", label: "Тренування" },
+  { mode: "rest", label: "Відпочинок" },
+  { mode: "refeed", label: "Рефід" },
 ];
 
-type BioTab = "fasting" | "workout";
+type BioTab = "workout" | "fasting";
 
 export function DashboardScreen() {
   const today = useToday();
@@ -76,13 +60,11 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
   const t = useT();
   const selectDate = useUiStore((state) => state.selectDate);
   const openAddFood = useUiStore((state) => state.openAddFood);
-  const openDiaryTab = useUiStore((state) => state.openDiaryTab);
-  const openWelcomeModal = useUiStore((state) => state.openWelcomeModal);
   const dayCycleMode = useUiStore((state) => state.dayCycleMode);
   const setDayCycleMode = useUiStore((state) => state.setDayCycleMode);
   const pushToast = useUiStore((state) => state.pushToast);
 
-  const [bioTab, setBioTab] = useState<BioTab>("fasting");
+  const [bioTab, setBioTab] = useState<BioTab>("workout");
 
   const { profile, targets: baseTargets } = useTargets();
   const day = useDayLog(date);
@@ -93,15 +75,14 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
   const entries = day.data?.entries;
   const consumed = useMemo(() => sumNutrition((entries ?? []).map((entry) => entry.nutrition)), [entries]);
   const streak = useMemo(() => computeStreak(summaries.data ?? [], today), [summaries.data, today]);
-  const dietQuality = useMemo(() => evaluateDietQuality(entries ?? []), [entries]);
 
   const handleWater = useCallback((deltaMl: number) => addWater.mutate({ date, deltaMl }), [addWater, date]);
 
   if (day.isError) {
     return (
       <div role="alert" className="mx-auto flex min-h-[50dvh] max-w-sm flex-col items-center justify-center gap-4 text-center">
-        <p className="text-lg font-semibold">{t.dashboard.error.title}</p>
-        <p className="text-muted">{t.dashboard.error.body}</p>
+        <p className="text-base font-semibold">{t.dashboard.error.title}</p>
+        <p className="text-sm text-muted">{t.dashboard.error.body}</p>
         <Button onClick={() => void day.refetch()}>{t.dashboard.error.retry}</Button>
       </div>
     );
@@ -111,178 +92,108 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
 
   const targets = applyDayCycleToTargets(baseTargets, dayCycleMode);
   const summaryList = summaries.data ?? [];
-  const insight = analyzeDayIntake(day.data.entries, targets, consumed, day.data.burnedKcal);
 
   return (
-    <div className="flex flex-col gap-5 md:gap-6">
+    <div className="flex flex-col gap-5">
       <DashboardHeader name={profile.name} date={date} />
       <DateStrip today={today} selected={date} summaries={summaryList} onSelect={selectDate} />
 
-      {/* Компактний перемикач Циклічного КБЖУ (Carb Cycling) та Якості раціону */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-sunken p-2 ring-1 ring-line">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {DAY_CYCLE_OPTIONS.map((item) => {
-            const active = dayCycleMode === item.mode;
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.mode}
-                type="button"
-                onClick={() => {
-                  setDayCycleMode(item.mode);
-                  pushToast(`Режим дня: ${item.label} (${targets.kcal} ккал)`);
-                }}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all",
-                  active
-                    ? "bg-surface text-ink shadow-xs ring-1 ring-line"
-                    : "text-muted hover:text-ink",
-                )}
-              >
-                <Icon
-                  className={cn("size-3.5 shrink-0", active ? "text-brand-strong" : "text-muted")}
-                  aria-hidden="true"
-                />
-                <span>{item.label}</span>
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[10px]",
-                    active ? "bg-brand-soft text-brand-strong" : "bg-surface text-muted",
-                  )}
-                >
-                  {item.badge}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Компактні пігулки Клітковини та Овочів без окремої картки */}
-        <div className="flex flex-wrap items-center gap-2 px-1 text-xs">
-          <span
-            title="Добова норма клітковини — 28 г"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-2.5 py-1 font-medium text-muted ring-1 ring-line"
-          >
-            <Wheat className="size-3.5 text-muted" aria-hidden="true" />
-            <span>
-              Клітковина: <strong className="text-ink">{dietQuality.fiberGrams}</strong>/{dietQuality.fiberGoalGrams}г
-            </span>
-          </span>
-          <span
-            title="Норма ВООЗ овочів та фруктів — 400 г/день"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-2.5 py-1 font-medium text-muted ring-1 ring-line"
-          >
-            <Salad className="size-3.5 text-muted" aria-hidden="true" />
-            <span>
-              Овочі/Фрукти: <strong className="text-ink">{dietQuality.produceGrams}</strong>/{dietQuality.produceGoalGrams}г
-            </span>
-          </span>
-        </div>
-      </div>
-
-      {/* Стриманий стартовий блок для порожнього дня */}
-      {!entries || entries.length === 0 ? (
-        <div className="rounded-card bg-surface p-4 ring-1 ring-line sm:p-5">
-          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-ink">Записів за сьогодні ще немає</h2>
-              <p className="mt-0.5 text-xs text-muted">
-                Додайте перший прийом їжі або налаштуйте цільові параметри профілю.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="secondary" size="sm" onClick={openWelcomeModal}>
-                <Target className="size-3.5 text-muted" aria-hidden="true" />
-                <span>Параметри цілі</span>
-              </Button>
-              <Button variant="primary" size="sm" onClick={() => openAddFood("breakfast")}>
-                <span>+ Додати прийом</span>
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:gap-5">
+      {/* Головна сітка: Енергія + Макронутрієнти */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <CaloriesCard
-          className="col-span-2 lg:col-span-7"
+          className="lg:col-span-7"
           goal={targets.kcal}
           eaten={consumed.kcal}
           burned={day.data.burnedKcal}
         />
-        <MacrosCard className="col-span-2 lg:col-span-5" consumed={consumed} targets={targets} />
-        <WaterCard
-          className="col-span-1 p-4 sm:p-6 lg:col-span-5 lg:col-start-8 lg:row-start-2"
-          waterMl={day.data.waterMl}
-          goalMl={targets.waterMl}
-          onChange={handleWater}
+        <MacrosCard
+          className="lg:col-span-5"
+          consumed={consumed}
+          targets={targets}
         />
-        <StreakCard
-          className="col-span-1 p-4 sm:p-6 lg:col-span-5 lg:col-start-8 lg:row-start-3"
-          streak={streak}
-          today={today}
-          summaries={summaryList}
-        />
-        <MealsCard
-          className="col-span-2 lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-2"
-          entries={day.data.entries}
-          dailyGoalKcal={targets.kcal}
-          onAdd={openAddFood}
-        />
+      </div>
 
-        {/* Єдиний табований центр біоритмів (Голодування | Рух | Кофеїн) — нічого не навалено на купу */}
-        <div className="col-span-2 flex flex-col gap-3 lg:col-span-12">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-sunken p-1.5 ring-1 ring-line">
-            <span className="px-2.5 text-xs font-bold text-muted">Біоритми дня:</span>
-            <div className="flex flex-1 flex-wrap gap-1.5 sm:flex-initial">
-              <button
-                type="button"
-                onClick={() => setBioTab("fasting")}
-                className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:flex-initial",
-                  bioTab === "fasting"
-                    ? "bg-surface text-ink shadow-xs ring-1 ring-line"
-                    : "text-muted hover:text-ink",
-                )}
-              >
-                <Timer className="size-3.5 text-brand-strong" aria-hidden="true" />
-                <span>Інтервальне голодування</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setBioTab("workout")}
-                className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:flex-initial",
-                  bioTab === "workout"
-                    ? "bg-surface text-ink shadow-xs ring-1 ring-line"
-                    : "text-muted hover:text-ink",
-                )}
-              >
-                <Dumbbell className="size-3.5 text-carbs" aria-hidden="true" />
-                <span>Рух (+{day.data.burnedKcal} ккал)</span>
-              </button>
-            </div>
+      {/* Другий ряд: Прийоми їжі + Вода й Серія */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <MealsCard
+          className="lg:col-span-7"
+          entries={day.data.entries}
+          onAdd={(meal) => openAddFood(meal)}
+        />
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          <WaterCard
+            waterMl={day.data.waterMl}
+            goalMl={targets.waterMl}
+            onChange={handleWater}
+          />
+          <StreakCard
+            streak={streak}
+            today={today}
+            summaries={summaryList}
+          />
+        </div>
+      </div>
+
+      {/* Нижній блок: Активність, режим дня та голодування */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+          <div className="inline-flex rounded-control border border-line bg-surface p-0.5">
+            <button
+              type="button"
+              onClick={() => setBioTab("workout")}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-xs font-medium transition-colors",
+                bioTab === "workout" ? "bg-raised text-ink" : "text-muted hover:text-ink",
+              )}
+            >
+              <Dumbbell className="size-3.5" aria-hidden="true" />
+              <span>Активність ({day.data.burnedKcal} ккал)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBioTab("fasting")}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-xs font-medium transition-colors",
+                bioTab === "fasting" ? "bg-raised text-ink" : "text-muted hover:text-ink",
+              )}
+            >
+              <Timer className="size-3.5" aria-hidden="true" />
+              <span>Голодування</span>
+            </button>
           </div>
 
-          {bioTab === "fasting" ? <FastingCard /> : null}
+          <div className="inline-flex rounded-control border border-line bg-surface p-0.5">
+            {DAY_CYCLE_OPTIONS.map((item) => {
+              const active = dayCycleMode === item.mode;
+              return (
+                <button
+                  key={item.mode}
+                  type="button"
+                  onClick={() => setDayCycleMode(item.mode)}
+                  className={cn(
+                    "rounded-[6px] px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    active ? "bg-raised text-ink" : "text-muted hover:text-ink",
+                  )}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-          {bioTab === "workout" ? (
-            <Card aria-labelledby="home-workout-title">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 id="home-workout-title" className=" flex items-center gap-2 text-base font-bold">
-                    <Flame className="size-4 text-carbs" aria-hidden="true" />
-                    Тренування та активність за день
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted">
-                    Додані калорії руху автоматично збільшують ваш сьогоднішній бюджет КБЖУ.
-                  </p>
-                </div>
-                <span className="rounded-full bg-carbs-soft px-3 py-1 text-xs font-bold text-carbs tabular-nums">
-                  Спалено: +{day.data.burnedKcal} ккал
-                </span>
+        {bioTab === "workout" ? (
+          <Card aria-labelledby="home-workout-title">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="home-workout-title" className="text-xs font-medium uppercase tracking-wider text-muted">
+                  Витрати на тренування
+                </h2>
+                <p className="mt-1 font-mono text-lg font-semibold text-ink tabular-nums">
+                  +{day.data.burnedKcal} <span className="font-sans text-xs font-normal text-muted">ккал до денної норми</span>
+                </p>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {WORKOUT_PRESETS.map((preset) => (
                   <button
                     key={preset.label}
@@ -294,9 +205,9 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
                         { onSuccess: () => pushToast(`+${preset.kcal} ккал (${preset.label})`) },
                       );
                     }}
-                    className="rounded-xl bg-sunken px-3.5 py-2 text-xs font-semibold text-ink ring-1 ring-line transition-colors hover:bg-raised"
+                    className="rounded-control border border-line bg-bg px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-raised"
                   >
-                    + {preset.label} <span className="text-carbs">({preset.kcal} ккал)</span>
+                    + {preset.label} <span className="font-mono text-muted">({preset.kcal})</span>
                   </button>
                 ))}
                 {day.data.burnedKcal > 0 ? (
@@ -314,59 +225,11 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
                   </Button>
                 ) : null}
               </div>
-            </Card>
-          ) : null}
-        </div>
-
-        {/* Швидкий перехід до інструментів Щоденника (без AI-градієнтів) */}
-        <Card aria-labelledby="home-studio-bridge-title" className="col-span-2 lg:col-span-12">
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                Аналіз раціону
-              </p>
-              <h2 id="home-studio-bridge-title" className="mt-1 text-base font-semibold text-ink">
-                {insight.headline}
-              </h2>
-              <p className="mt-0.5 text-xs text-muted">{insight.detail}</p>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => openDiaryTab("meals")}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sunken px-3 py-2 text-xs font-medium text-ink ring-1 ring-line transition-colors hover:bg-raised"
-              >
-                <Scale className="size-3.5 text-muted" aria-hidden="true" />
-                <span>Грамовки</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openDiaryTab("coach")}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-strong px-3.5 py-2 text-xs font-semibold text-on-brand transition-opacity hover:opacity-90"
-              >
-                <span>Підбір раціону</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => openDiaryTab("pot")}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sunken px-3 py-2 text-xs font-medium text-ink ring-1 ring-line transition-colors hover:bg-raised"
-              >
-                <ChefHat className="size-3.5 text-muted" aria-hidden="true" />
-                <span>Уварка страви</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openDiaryTab("prep")}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sunken px-3 py-2 text-xs font-medium text-ink ring-1 ring-line transition-colors hover:bg-raised"
-              >
-                <ShoppingBag className="size-3.5 text-muted" aria-hidden="true" />
-                <span>Список покупок</span>
-              </button>
-            </div>
-          </div>
-        </Card>
+          </Card>
+        ) : (
+          <FastingCard />
+        )}
       </div>
     </div>
   );

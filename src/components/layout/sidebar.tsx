@@ -1,89 +1,51 @@
 "use client";
 
-import { CheckCircle2, Plus, SlidersHorizontal, UserPlus, X } from "lucide-react";
-import { useState } from "react";
+import { LogIn, Plus } from "lucide-react";
 import { Wordmark } from "@/components/brand/logo";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { usePlanTier } from "@/hooks/use-app-data";
+import { useProfile } from "@/hooks/use-app-data";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { useUiStore } from "@/stores/ui-store";
 
-const PRO_CARD_DISMISSED_KEY = "vitalio:hide-pro-card:v1";
-
-/** Бокова навігація для ≥ md (планшет/десктоп). Миттєве перемикання вкладок (0 мс, без запиту до сервера). */
+/** Бокова панель (≥ md): мінімалістична чорна архітектура без рекламних карток і зайвого шуму. */
 export function Sidebar() {
   const t = useT();
   const activeTab = useUiStore((state) => state.activeTab);
   const setActiveTab = useUiStore((state) => state.setActiveTab);
   const openAddFood = useUiStore((state) => state.openAddFood);
-  const openPaywall = useUiStore((state) => state.openPaywall);
-  const openWelcomeModal = useUiStore((state) => state.openWelcomeModal);
   const openAuthModal = useUiStore((state) => state.openAuthModal);
   const authEmail = useUiStore((state) => state.authEmail);
-  const { data: planTier = "free" } = usePlanTier();
-  const [proCardHidden, setProCardHidden] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return window.localStorage.getItem(PRO_CARD_DISMISSED_KEY) === "true";
-    } catch {
-      return false;
-    }
-  });
-
-  const handleDismissProCard = () => {
-    setProCardHidden(true);
-    try {
-      window.localStorage.setItem(PRO_CARD_DISMISSED_KEY, "true");
-    } catch {
-      // Ігноруємо обмеження localStorage
-    }
-  };
+  const { data: profile } = useProfile();
 
   return (
     <aside
       suppressHydrationWarning
-      className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 border-r border-line bg-bg px-5 py-6 md:flex"
+      className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-line bg-bg px-3.5 py-5 md:flex"
     >
-      <button
-        type="button"
-        onClick={() => setActiveTab("home")}
-        aria-label={t.app.name}
-        className="rounded-xl text-left"
-      >
-        <Wordmark />
-      </button>
-
-      <div className="flex flex-col gap-2">
-        <Button size="lg" onClick={() => openAddFood()} className="w-full justify-start">
-          <Plus className="size-5" strokeWidth={2.6} aria-hidden="true" />
-          {t.nav.add}
-        </Button>
-
-        {!authEmail ? (
-          <button
-            type="button"
-            onClick={() => openAuthModal("register")}
-            className="flex h-11 w-full items-center gap-2 rounded-2xl bg-surface px-4 text-left text-xs font-bold text-ink shadow-card ring-1 ring-line transition-colors hover:bg-raised"
-          >
-            <UserPlus className="size-4 text-brand-strong" aria-hidden="true" />
-            <span>Реєстрація / Вхід</span>
-          </button>
-        ) : null}
-
+      <div className="flex items-center justify-between px-2">
         <button
           type="button"
-          onClick={openWelcomeModal}
-          className="flex h-9 w-full items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+          onClick={() => setActiveTab("home")}
+          aria-label={t.app.name}
+          className="text-left"
         >
-          <SlidersHorizontal className="size-3.5 text-muted" aria-hidden="true" />
-          <span>Параметри та ціль</span>
+          <Wordmark />
         </button>
+        <ThemeToggle />
       </div>
 
-      <nav aria-label={t.nav.label}>
-        <ul className="flex flex-col gap-1">
+      <div className="mt-5 px-1">
+        <Button size="md" onClick={() => openAddFood()} className="w-full justify-center">
+          <Plus className="size-4" strokeWidth={2.2} aria-hidden="true" />
+          <span>{t.nav.add}</span>
+        </Button>
+      </div>
+
+      <nav aria-label={t.nav.label} className="mt-5 px-1">
+        <ul className="flex flex-col gap-0.5">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.tab;
             const Icon = item.icon;
@@ -94,14 +56,14 @@ export function Sidebar() {
                   onClick={() => setActiveTab(item.tab)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex h-12 w-full items-center gap-3 rounded-2xl px-4 text-left text-[0.9375rem] font-semibold transition-colors",
+                    "flex h-9 w-full items-center gap-2.5 rounded-control px-2.5 text-left text-sm transition-colors",
                     active
-                      ? "bg-surface text-ink shadow-card ring-1 ring-line"
-                      : "text-muted hover:bg-surface/60 hover:text-ink",
+                      ? "bg-raised font-medium text-ink"
+                      : "font-normal text-muted hover:bg-surface hover:text-ink",
                   )}
                 >
-                  <Icon className={cn("size-5", active && "text-brand-strong")} aria-hidden="true" />
-                  {item.label(t)}
+                  <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{item.label(t)}</span>
                 </button>
               </li>
             );
@@ -109,38 +71,32 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      {!proCardHidden ? (
-        <div className="relative mt-auto rounded-card bg-surface p-4 ring-1 ring-line">
+      <div className="mt-auto border-t border-line pt-3.5 px-1">
+        {authEmail ? (
           <button
             type="button"
-            onClick={handleDismissProCard}
-            aria-label="Закрити пропозицію Vitalio Pro"
-            className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink"
+            onClick={() => setActiveTab("profile")}
+            className="flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left transition-colors hover:bg-surface"
           >
-            <X className="size-3.5" aria-hidden="true" />
+            <span className="grid size-7 shrink-0 place-items-center rounded-md border border-line bg-surface font-mono text-xs font-medium text-ink">
+              {(profile?.name ?? authEmail).slice(0, 1).toUpperCase()}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-medium text-ink">{profile?.name ?? "Профіль"}</p>
+              <p className="truncate text-[11px] text-muted">{authEmail}</p>
+            </div>
           </button>
-          {planTier === "pro" ? (
-            <>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-ink" aria-hidden="true" />
-                <p className="text-sm font-semibold text-ink">Vitalio Pro</p>
-              </div>
-              <p className="mt-1 text-xs text-muted">Повний доступ до AI-сканера та аналітики.</p>
-              <Button variant="secondary" size="sm" onClick={openPaywall} className="mt-3 w-full">
-                Керувати тарифом
-              </Button>
-            </>
-          ) : (
-            <>
-              <p className="pr-6 text-sm font-semibold text-ink">{t.proCard.title}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted">{t.proCard.body}</p>
-              <Button variant="primary" size="sm" onClick={openPaywall} className="mt-3.5 w-full">
-                {t.proCard.cta}
-              </Button>
-            </>
-          )}
-        </div>
-      ) : null}
+        ) : (
+          <button
+            type="button"
+            onClick={() => openAuthModal("login")}
+            className="flex h-9 w-full items-center gap-2 rounded-control border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-raised"
+          >
+            <LogIn className="size-3.5 text-muted" aria-hidden="true" />
+            <span>Увійти / Синхронізація</span>
+          </button>
+        )}
+      </div>
     </aside>
   );
 }

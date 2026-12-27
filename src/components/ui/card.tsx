@@ -1,11 +1,11 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** Базова bento-плитка: м'яка поверхня, велике скруглення, ледь помітна тінь. */
+/** Строга панель з тонким контуром 1px без зайвих тіней. */
 export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
   return (
     <section
-      className={cn("rounded-card bg-surface p-5 shadow-card ring-1 ring-line sm:p-6", className)}
+      className={cn("rounded-card border border-line bg-surface p-5", className)}
       {...props}
     />
   );
@@ -22,7 +22,7 @@ interface CardHeaderProps {
 export function CardHeader({ title, titleId, icon, action, className }: CardHeaderProps) {
   return (
     <header className={cn("mb-4 flex items-center justify-between gap-3", className)}>
-      <h2 id={titleId} className="flex items-center gap-2 text-[0.9375rem] font-semibold text-muted">
+      <h2 id={titleId} className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted">
         {icon}
         {title}
       </h2>

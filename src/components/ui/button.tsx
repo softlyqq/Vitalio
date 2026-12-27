@@ -3,23 +3,23 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap font-semibold " +
-    "transition-[transform,background-color,color,opacity] duration-200 ease-out-expo " +
-    "active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap font-medium " +
+    "transition-[transform,background-color,color,border-color,opacity] duration-150 " +
+    "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
         primary: "bg-brand-strong text-on-brand hover:opacity-90",
-        soft: "bg-brand-soft text-brand-strong hover:opacity-80",
-        secondary: "bg-sunken text-ink ring-1 ring-inset ring-line hover:bg-raised",
-        ghost: "text-muted hover:bg-sunken hover:text-ink",
+        soft: "border border-line bg-brand-soft text-ink hover:bg-raised",
+        secondary: "border border-line bg-surface text-ink hover:bg-raised",
+        ghost: "text-muted hover:bg-raised hover:text-ink",
       },
       size: {
-        sm: "h-9 rounded-xl px-3 text-sm",
-        md: "h-11 rounded-control px-4 text-[0.9375rem]",
-        lg: "h-14 rounded-2xl px-6 text-base",
-        icon: "size-11 rounded-full",
-        "icon-sm": "size-9 rounded-full",
+        sm: "h-8 rounded-md px-3 text-xs",
+        md: "h-9 rounded-control px-3.5 text-sm",
+        lg: "h-11 rounded-control px-5 text-sm font-semibold",
+        icon: "size-9 rounded-control",
+        "icon-sm": "size-8 rounded-md",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

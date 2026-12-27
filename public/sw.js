@@ -2,7 +2,7 @@
    - Для HTML-навігації: network-first (щоб користувач ЗАВЖДИ бачив найсвіжіший деплой, а кеш працював лише офлайн).
    - Для хешованих статичних чанків `/_next/static/`: cache-first (вони незмінні за хешем).
    - Запити до Firebase / інших доменів не кешуються. */
-const CACHE = "vitalio-shell-v3";
+const CACHE = "vitalio-shell-v4";
 
 self.addEventListener("install", () => self.skipWaiting());
 
