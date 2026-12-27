@@ -7,84 +7,88 @@
    Семантичні змінні. Компоненти використовують лише ці імена (bg-surface, text-ink…),
    а не «сирі» кольори — тому тема та бренд змінюються в одному місці. */
 :root {
-  --bg: #f1f3ef;
+  /* Монохромна палітра: нейтральні сірі без кольорового відтінку, один контрастний акцент (чорний / білий). */
+  --bg: #f3f3f1;
   --surface: #ffffff;
-  --surface-sunken: #f5f7f3;
+  --surface-sunken: #f6f6f4;
   --surface-raised: #ffffff;
-  --ink: #101413;
-  --ink-muted: #56605c;
-  --ink-subtle: #6b7571;
-  --line: rgb(16 20 19 / 0.08);
-  --line-strong: rgb(16 20 19 / 0.16);
+  --ink: #0b0b0b;
+  --ink-muted: #5b5b57;
+  --ink-subtle: #77776f;
+  --line: rgb(0 0 0 / 0.08);
+  --line-strong: rgb(0 0 0 / 0.16);
 
-  /* Бренд: смарагдовий баланс. `brand` — графіка, `brand-strong` — фон кнопок/акцентний текст. */
-  --brand: #10b981;
-  --brand-strong: #047857;
-  --brand-soft: #dcf5ea;
+  /* Бренд = чорнило. `brand` — графіка (кільця, прогрес), `brand-strong` — фон головних кнопок. */
+  --brand: #0b0b0b;
+  --brand-strong: #0b0b0b;
+  --brand-soft: #ececea;
   --on-brand: #ffffff;
 
-  /* Макронутрієнти */
-  --protein: #5a7bf5;
-  --protein-soft: #e4eafe;
-  --fat: #f2a20c;
-  --fat-soft: #fdf0d3;
-  --carbs: #f2604c;
-  --carbs-soft: #fde4df;
-  --water: #3aa6e8;
-  --water-soft: #dff1fc;
+  /* Макронутрієнти — приглушені, щоб не сперечатися з монохромом */
+  --protein: #4f5fa8;
+  --protein-soft: #eceef6;
+  --fat: #a07a1f;
+  --fat-soft: #f4efe2;
+  --carbs: #a95646;
+  --carbs-soft: #f5ebe8;
+  --water: #3d7aa1;
+  --water-soft: #e7eff4;
 
-  --danger: #d6402d;
-  --warning: #b86e00;
+  --danger: #c2412f;
+  --warning: #9a6a12;
 
-  --glass: rgb(255 255 255 / 0.72);
-  --scrim: rgb(10 14 13 / 0.45);
+  --glass: rgb(255 255 255 / 0.8);
+  --scrim: rgb(0 0 0 / 0.45);
 
-  --elev-card: 0 1px 2px rgb(16 20 19 / 0.04), 0 12px 32px -16px rgb(16 20 19 / 0.16);
-  --elev-float: 0 24px 64px -16px rgb(16 20 19 / 0.32);
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --elev-float: 0 24px 64px -16px rgb(0 0 0 / 0.28);
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .dark {
-  --bg: #121416;
-  --surface: #1b1e21;
-  --surface-sunken: #15181a;
-  --surface-raised: #24282c;
-  --ink: #f1f4f3;
-  --ink-muted: #a2aca8;
-  --ink-subtle: #87918d;
+  /* Глибокий обсидіановий чорний (#050505) із чіткими графітовими поверхнями та тонкими контурами. */
+  --bg: #050505;
+  --surface: #0d0d0d;
+  --surface-sunken: #080808;
+  --surface-raised: #161616;
+  --ink: #f4f4f2;
+  --ink-muted: #8e8e8a;
+  --ink-subtle: #5e5e5a;
   --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.18);
+  --line-strong: rgb(255 255 255 / 0.16);
 
-  --brand: #34d399;
-  --brand-strong: #34d399;
-  --brand-soft: #123327;
-  --on-brand: #04261b;
+  --brand: #f4f4f2;
+  --brand-strong: #f4f4f2;
+  --brand-soft: #171717;
+  --on-brand: #050505;
 
-  --protein: #8ba4ff;
-  --protein-soft: #222a4d;
-  --fat: #fbbf24;
-  --fat-soft: #3a2f12;
-  --carbs: #ff8a78;
-  --carbs-soft: #422420;
-  --water: #5cc0f5;
-  --water-soft: #14303f;
+  --protein: #8d97c8;
+  --protein-soft: #15161c;
+  --fat: #c7a75f;
+  --fat-soft: #1b1812;
+  --carbs: #c78676;
+  --carbs-soft: #1d1513;
+  --water: #7ea6c2;
+  --water-soft: #12181d;
 
-  --danger: #ff7a68;
-  --warning: #f5b24a;
+  --danger: #e06f5e;
+  --warning: #d3a24c;
 
-  --glass: rgb(27 30 33 / 0.72);
-  --scrim: rgb(0 0 0 / 0.6);
+  --glass: rgb(10 10 10 / 0.82);
+  --scrim: rgb(0 0 0 / 0.72);
 
-  --elev-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
-  --elev-float: 0 24px 64px -16px rgb(0 0 0 / 0.8);
+  --elev-card: none;
+  --elev-float: 0 24px 64px -16px rgb(0 0 0 / 0.9);
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-geist-sans), "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
   --color-bg: var(--bg);
+  --color-canvas: var(--bg);
   --color-surface: var(--surface);
   --color-sunken: var(--surface-sunken);
   --color-raised: var(--surface-raised);
@@ -110,8 +114,12 @@
   --color-glass: var(--glass);
   --color-scrim: var(--scrim);
 
-  --radius-card: 1.75rem;
-  --radius-control: 1rem;
+  --radius-card: 1.125rem;
+  --radius-control: 0.75rem;
+  /* Стриманіші скруглення по всьому застосунку (замість «бульбашкових» AI-радіусів). */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.125rem;
 
   --shadow-card: var(--elev-card);
   --shadow-float: var(--elev-float);
@@ -133,7 +141,8 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
+    font-feature-settings: "ss01";
+    letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     /* «Нативне» відчуття у WebView: без гумового скролу всієї сторінки. */
@@ -156,6 +165,25 @@
   ::selection {
     background: var(--brand);
     color: var(--on-brand);
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Ледь помітне зерно, щоб чорний не виглядав «пластиковим». */
+  html.dark body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 

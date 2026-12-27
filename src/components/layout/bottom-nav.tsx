@@ -7,8 +7,7 @@ import { cn } from "@/lib/cn";
 import { useUiStore } from "@/stores/ui-store";
 
 /**
- * Нижня панель вкладок (Thumb-Zone): 4 розділи + центральна кнопка швидкого додавання.
- * Миттєве перемикання вкладок без мережевих затримок.
+ * Нижня навігація (мобільна): строга темна панель без «бульбашкових» виступів.
  */
 export function BottomNav() {
   const t = useT();
@@ -31,12 +30,12 @@ export function BottomNav() {
           onClick={() => setActiveTab(item.tab)}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-[0.6875rem] font-semibold transition-colors",
-            active ? "bg-brand-soft text-brand-strong" : "text-muted hover:text-ink",
+            "relative flex min-h-13 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[0.6875rem] font-medium transition-colors",
+            active ? "bg-raised text-ink" : "text-muted hover:text-ink",
           )}
         >
-          <Icon className="relative size-[1.375rem]" strokeWidth={active ? 2.4 : 2} aria-hidden="true" />
-          <span className="relative">{item.label(t)}</span>
+          <Icon className="size-5" strokeWidth={active ? 2.2 : 1.75} aria-hidden="true" />
+          <span>{item.label(t)}</span>
         </button>
       </li>
     );
@@ -45,18 +44,18 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t.nav.label}
-      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,var(--safe-bottom))] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.625rem,var(--safe-bottom))] md:hidden"
     >
-      <ul className="glass mx-auto grid max-w-md grid-cols-5 items-center gap-1 rounded-[1.75rem] p-1.5 shadow-float ring-1 ring-line">
+      <ul className="glass mx-auto grid max-w-md grid-cols-5 items-center gap-1 rounded-2xl p-1.5 shadow-float ring-1 ring-line-strong">
         {left.map(renderItem)}
         <li className="flex justify-center">
           <button
             type="button"
             onClick={() => openAddFood()}
             aria-label={t.nav.add}
-            className="grid size-14 -translate-y-3 place-items-center rounded-full bg-brand-strong text-on-brand shadow-float ring-4 ring-bg transition-transform active:scale-90"
+            className="grid size-11 place-items-center rounded-xl bg-brand-strong text-on-brand transition-transform active:scale-95"
           >
-            <Plus className="size-7" strokeWidth={2.6} aria-hidden="true" />
+            <Plus className="size-5" strokeWidth={2.4} aria-hidden="true" />
           </button>
         </li>
         {right.map(renderItem)}

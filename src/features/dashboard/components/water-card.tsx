@@ -10,26 +10,13 @@ import { cn } from "@/lib/cn";
 import { progressRatio } from "@/lib/nutrition";
 
 export const WATER_STEP_ML = 250;
+const SEGMENTS = 8;
 
 interface WaterCardProps {
   waterMl: number;
   goalMl: number;
   onChange: (deltaMl: number) => void;
   className?: string;
-}
-
-/** Хвиля: періодичний шлях шириною 2 періоди; контейнер зсувається на 50% — безшовний цикл. */
-function Wave() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 200 12"
-      preserveAspectRatio="none"
-      className="absolute -top-2.5 left-0 h-3 w-[200%] animate-[wave-drift_3.2s_linear_infinite] text-water"
-    >
-      <path d="M0 6 Q25 0 50 6 T100 6 T150 6 T200 6 V12 H0 Z" fill="currentColor" />
-    </svg>
-  );
 }
 
 export function WaterCard({ waterMl, goalMl, onChange, className }: WaterCardProps) {
@@ -39,68 +26,97 @@ export function WaterCard({ waterMl, goalMl, onChange, className }: WaterCardPro
   const progress = progressRatio(waterMl, goalMl);
   const reached = waterMl >= goalMl;
   const glasses = Math.round(waterMl / WATER_STEP_ML);
+  const activeSegments = Math.min(SEGMENTS, Math.round(progress * SEGMENTS));
+  const remainingMl = Math.max(0, goalMl - waterMl);
 
   return (
-    <Card aria-labelledby="water-title" className={cn("flex flex-col", className)}>
-      <CardHeader
-        title={t.dashboard.water.title}
-        titleId="water-title"
-        icon={<Droplets className="size-4 text-water" aria-hidden="true" />}
-      />
+    <Card aria-labelledby="water-title" className={cn("flex flex-col justify-between", className)}>
+      <div>
+        <CardHeader
+          title={t.dashboard.water.title}
+          titleId="water-title"
+          icon={<Droplets className="size-4 text-muted" aria-hidden="true" />}
+          action={
+            <span className="font-mono text-xs font-medium text-muted tabular-nums">
+              {t.dashboard.water.glasses(glasses)}
+            </span>
+          }
+        />
 
-      <p className="flex flex-wrap items-baseline gap-x-1.5 leading-none">
-        <span className="text-3xl font-bold tracking-tight">
-          <AnimatedNumber value={waterMl} />
-        </span>
-        <span className="text-sm font-medium text-muted">
-          / {formatNumber.format(goalMl)} {t.common.milliliter}
-        </span>
-      </p>
+        <p className="flex flex-wrap items-baseline gap-x-2 leading-none">
+          <span className="text-3xl font-semibold tracking-tight tabular-nums">
+            <AnimatedNumber value={waterMl} />
+          </span>
+          <span className="text-sm font-normal text-muted tabular-nums">
+            / {formatNumber.format(goalMl)} {t.common.milliliter}
+          </span>
+        </p>
 
-      <div
-        role="progressbar"
-        aria-label={t.dashboard.water.title}
-        aria-valuemin={0}
-        aria-valuemax={goalMl}
-        aria-valuenow={Math.min(waterMl, goalMl)}
-        aria-valuetext={`${waterMl} ${t.common.milliliter}`}
-        className="relative mt-4 h-24 flex-1 overflow-hidden rounded-2xl bg-water-soft"
-      >
+        {/* Строгий сегментований індикатор замість мультяшної хвилі */}
         <div
-          className="absolute inset-x-0 bottom-0 bg-water transition-[height] duration-250 ease-out"
-          style={{ height: `${progress * 100}%` }}
+          role="progressbar"
+          aria-label={t.dashboard.water.title}
+          aria-valuemin={0}
+          aria-valuemax={goalMl}
+          aria-valuenow={Math.min(waterMl, goalMl)}
+          aria-valuetext={`${waterMl} ${t.common.milliliter}`}
+          className="mt-5 grid grid-cols-8 gap-1.5"
         >
-          {progress > 0 && progress < 1 ? <Wave /> : null}
+          {Array.from({ length: SEGMENTS }).map((_, index) => (
+            <span
+              key={index}
+              className={cn(
+                "h-2.5 rounded-sm transition-colors duration-200",
+                index < activeSegments ? "bg-ink" : "bg-sunken ring-1 ring-inset ring-line",
+              )}
+            />
+          ))}
         </div>
-        <p className="absolute inset-0 grid place-items-center px-2 text-center text-xs font-semibold text-ink">
-          <span className="rounded-full bg-surface/85 px-2.5 py-1">{t.dashboard.water.glasses(glasses)}</span>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            size="icon"
+            onClick={() => onChange(-WATER_STEP_ML)}
+            disabled={waterMl <= 0}
+            aria-label={t.dashboard.water.undoLabel}
+            className="rounded-xl"
+          >
+            <Minus className="size-4" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => onChange(WATER_STEP_ML)}
+            aria-label={t.dashboard.water.addLabel(WATER_STEP_ML)}
+            className="flex-1"
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            <span>250 мл</span>
+          </Button>
+          <Button
+            variant="primary"
+            onClick={() => onChange(WATER_STEP_ML * 2)}
+            aria-label={t.dashboard.water.addLabel(WATER_STEP_ML * 2)}
+            className="flex-1"
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            <span>500 мл</span>
+          </Button>
+        </div>
+
+        <p className="flex items-center gap-1.5 text-xs text-muted">
+          {reached ? (
+            <>
+              <Check className="size-3.5 text-ink" aria-hidden="true" />
+              <span className="text-ink">{t.dashboard.water.goalReached}</span>
+            </>
+          ) : (
+            <span>{t.dashboard.water.leftToGoal(remainingMl)}</span>
+          )}
         </p>
       </div>
-
-      <div className="relative mt-4 flex items-center gap-2">
-        <Button
-          variant="secondary"
-          size="icon"
-          onClick={() => onChange(-WATER_STEP_ML)}
-          disabled={waterMl <= 0}
-          aria-label={t.dashboard.water.undoLabel}
-        >
-          <Minus className="size-4" aria-hidden="true" />
-        </Button>
-        <Button
-          onClick={() => onChange(WATER_STEP_ML)}
-          aria-label={t.dashboard.water.addLabel(WATER_STEP_ML)}
-          className="flex-1"
-        >
-          <Plus className="size-4" strokeWidth={2.6} aria-hidden="true" />
-          {t.dashboard.water.amount(WATER_STEP_ML)}
-        </Button>
-      </div>
-
-      <p className="mt-3 flex items-center gap-1 text-xs font-medium text-muted">
-        {reached ? <Check className="size-3.5 text-brand-strong" aria-hidden="true" /> : null}
-        {reached ? t.dashboard.water.goalReached : t.dashboard.water.leftToGoal(goalMl - waterMl)}
-      </p>
     </Card>
   );
 }

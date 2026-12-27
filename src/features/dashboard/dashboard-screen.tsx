@@ -9,7 +9,6 @@ import {
   Salad,
   Scale,
   ShoppingBag,
-  Sparkles,
   Target,
   Timer,
   Utensils,
@@ -162,18 +161,18 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
         <div className="flex flex-wrap items-center gap-2 px-1 text-xs">
           <span
             title="Добова норма клітковини — 28 г"
-            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 font-semibold text-muted ring-1 ring-line"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-2.5 py-1 font-medium text-muted ring-1 ring-line"
           >
-            <Wheat className="size-3.5 text-amber-500" aria-hidden="true" />
+            <Wheat className="size-3.5 text-muted" aria-hidden="true" />
             <span>
               Клітковина: <strong className="text-ink">{dietQuality.fiberGrams}</strong>/{dietQuality.fiberGoalGrams}г
             </span>
           </span>
           <span
             title="Норма ВООЗ овочів та фруктів — 400 г/день"
-            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 font-semibold text-muted ring-1 ring-line"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-2.5 py-1 font-medium text-muted ring-1 ring-line"
           >
-            <Salad className="size-3.5 text-brand-strong" aria-hidden="true" />
+            <Salad className="size-3.5 text-muted" aria-hidden="true" />
             <span>
               Овочі/Фрукти: <strong className="text-ink">{dietQuality.produceGrams}</strong>/{dietQuality.produceGoalGrams}г
             </span>
@@ -181,26 +180,20 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
         </div>
       </div>
 
-      {/* Підказка-вітання для нового користувача / дня з 0 ккал */}
+      {/* Стриманий стартовий блок для порожнього дня */}
       {!entries || entries.length === 0 ? (
-        <div className="relative overflow-hidden rounded-3xl bg-surface p-4 ring-1 ring-line shadow-card sm:p-5">
+        <div className="rounded-card bg-surface p-4 ring-1 ring-line sm:p-5">
           <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3.5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-strong ring-1 ring-brand-strong/20">
-                <Sparkles className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-ink">Чистий аркуш на сьогодні</h2>
-                <p className="mt-0.5 text-xs text-muted sm:text-sm">
-                  Спожито <strong className="text-ink">0 ккал</strong>. Додайте перший сніданок (+), випийте
-                  склянку води або перегляньте огляд можливостей Vitalio.
-                </p>
-              </div>
+            <div>
+              <h2 className="text-sm font-semibold text-ink">Записів за сьогодні ще немає</h2>
+              <p className="mt-0.5 text-xs text-muted">
+                Додайте перший прийом їжі або налаштуйте цільові параметри профілю.
+              </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="secondary" size="sm" onClick={openWelcomeModal}>
-                <Target className="size-3.5 text-brand-strong" aria-hidden="true" />
-                <span>Опитування цілей</span>
+                <Target className="size-3.5 text-muted" aria-hidden="true" />
+                <span>Параметри цілі</span>
               </Button>
               <Button variant="primary" size="sm" onClick={() => openAddFood("breakfast")}>
                 <span>+ Додати прийом</span>
@@ -325,18 +318,14 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
           ) : null}
         </div>
 
-        {/* Компактний шорткат у 4 інструменти Щоденника */}
-        <Card
-          aria-labelledby="home-studio-bridge-title"
-          className="col-span-2 bg-gradient-to-br from-surface via-surface to-brand-soft/35 lg:col-span-12"
-        >
+        {/* Швидкий перехід до інструментів Щоденника (без AI-градієнтів) */}
+        <Card aria-labelledby="home-studio-bridge-title" className="col-span-2 lg:col-span-12">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-brand-strong">
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                Кулінарна студія у вкладці «Щоденник»
-              </span>
-              <h2 id="home-studio-bridge-title" className="mt-1.5 text-base font-bold sm:text-lg">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Аналіз раціону
+              </p>
+              <h2 id="home-studio-bridge-title" className="mt-1 text-base font-semibold text-ink">
                 {insight.headline}
               </h2>
               <p className="mt-0.5 text-xs text-muted">{insight.detail}</p>
@@ -346,35 +335,34 @@ function Dashboard({ today, date }: { today: ISODate; date: ISODate }) {
               <button
                 type="button"
                 onClick={() => openDiaryTab("meals")}
-                className="inline-flex items-center gap-1.5 rounded-2xl bg-surface px-3 py-2 text-xs font-bold text-ink shadow-card ring-1 ring-line transition-colors hover:bg-raised"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-sunken px-3 py-2 text-xs font-medium text-ink ring-1 ring-line transition-colors hover:bg-raised"
               >
-                <Scale className="size-3.5 text-brand-strong" aria-hidden="true" />
+                <Scale className="size-3.5 text-muted" aria-hidden="true" />
                 <span>Грамовки</span>
               </button>
               <button
                 type="button"
                 onClick={() => openDiaryTab("coach")}
-                className="inline-flex items-center gap-1.5 rounded-2xl bg-brand-strong px-3.5 py-2 text-xs font-bold text-on-brand shadow-card transition-opacity hover:opacity-95"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-strong px-3.5 py-2 text-xs font-semibold text-on-brand transition-opacity hover:opacity-90"
               >
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                <span>AI КБЖУ-Коуч</span>
+                <span>Підбір раціону</span>
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => openDiaryTab("pot")}
-                className="inline-flex items-center gap-1.5 rounded-2xl bg-surface px-3 py-2 text-xs font-bold text-ink shadow-card ring-1 ring-line transition-colors hover:bg-raised"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-sunken px-3 py-2 text-xs font-medium text-ink ring-1 ring-line transition-colors hover:bg-raised"
               >
-                <ChefHat className="size-3.5 text-brand-strong" aria-hidden="true" />
-                <span>Уварка каструлі</span>
+                <ChefHat className="size-3.5 text-muted" aria-hidden="true" />
+                <span>Уварка страви</span>
               </button>
               <button
                 type="button"
                 onClick={() => openDiaryTab("prep")}
-                className="inline-flex items-center gap-1.5 rounded-2xl bg-surface px-3 py-2 text-xs font-bold text-ink shadow-card ring-1 ring-line transition-colors hover:bg-raised"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-sunken px-3 py-2 text-xs font-medium text-ink ring-1 ring-line transition-colors hover:bg-raised"
               >
-                <ShoppingBag className="size-3.5 text-brand-strong" aria-hidden="true" />
-                <span>Закупка</span>
+                <ShoppingBag className="size-3.5 text-muted" aria-hidden="true" />
+                <span>Список покупок</span>
               </button>
             </div>
           </div>

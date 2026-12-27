@@ -579,7 +579,7 @@ function DiaryContent({ today, date }: { today: ISODate; date: ISODate }) {
 
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-muted">
               <span className="inline-flex items-center gap-1 rounded-lg bg-sunken px-2 py-0.5">
-                <Wheat className="size-3 text-amber-500" aria-hidden="true" />
+                <Wheat className="size-3 text-muted" aria-hidden="true" />
                 <span>
                   Клітковина: <strong className="text-ink">{dietQuality.fiberGrams}</strong>/28г
                 </span>

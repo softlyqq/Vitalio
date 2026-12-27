@@ -589,7 +589,7 @@ function ProgressContent({ today }: { today: ISODate }) {
                   </>
                 ) : (
                   <>
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-500" aria-hidden="true" />
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
                     <span>
                       Досить агресивний темп (&gt;0.85 кг/тиждень) — тримайте білок не нижче 2.0 г/кг сирої ваги.
                     </span>

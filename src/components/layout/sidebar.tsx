@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Plus, Sparkles, UserPlus, X } from "lucide-react";
+import { CheckCircle2, Plus, SlidersHorizontal, UserPlus, X } from "lucide-react";
 import { useState } from "react";
 import { Wordmark } from "@/components/brand/logo";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
@@ -44,7 +44,7 @@ export function Sidebar() {
   return (
     <aside
       suppressHydrationWarning
-      className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 p-6 md:flex"
+      className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 border-r border-line bg-bg px-5 py-6 md:flex"
     >
       <button
         type="button"
@@ -75,10 +75,10 @@ export function Sidebar() {
         <button
           type="button"
           onClick={openWelcomeModal}
-          className="flex h-9 w-full items-center gap-2 rounded-xl px-3 text-left text-xs font-semibold text-muted transition-colors hover:bg-surface/80 hover:text-ink"
+          className="flex h-9 w-full items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
         >
-          <Sparkles className="size-3.5 text-brand-strong" aria-hidden="true" />
-          <span>Розрахувати ціль & норму</span>
+          <SlidersHorizontal className="size-3.5 text-muted" aria-hidden="true" />
+          <span>Параметри та ціль</span>
         </button>
       </div>
 
@@ -110,30 +110,31 @@ export function Sidebar() {
       </nav>
 
       {!proCardHidden ? (
-        <div className="relative mt-auto rounded-card bg-brand-soft p-5">
+        <div className="relative mt-auto rounded-card bg-surface p-4 ring-1 ring-line">
           <button
             type="button"
             onClick={handleDismissProCard}
             aria-label="Закрити пропозицію Vitalio Pro"
-            className="absolute right-3 top-3 grid size-7 place-items-center rounded-full text-muted transition-colors hover:bg-surface/70 hover:text-ink"
+            className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink"
           >
-            <X className="size-4" aria-hidden="true" />
+            <X className="size-3.5" aria-hidden="true" />
           </button>
           {planTier === "pro" ? (
             <>
-              <CheckCircle2 className="mb-3 size-6 text-brand-strong" aria-hidden="true" />
-              <p className="text-base font-bold text-ink">Vitalio Pro активний</p>
-              <p className="mt-1 text-sm text-muted">Безлімітний AI-сканер та повна аналітика відкриті.</p>
-              <Button variant="secondary" size="sm" onClick={openPaywall} className="mt-4 w-full">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="size-4 text-ink" aria-hidden="true" />
+                <p className="text-sm font-semibold text-ink">Vitalio Pro</p>
+              </div>
+              <p className="mt-1 text-xs text-muted">Повний доступ до AI-сканера та аналітики.</p>
+              <Button variant="secondary" size="sm" onClick={openPaywall} className="mt-3 w-full">
                 Керувати тарифом
               </Button>
             </>
           ) : (
             <>
-              <Sparkles className="mb-3 size-6 text-brand-strong" aria-hidden="true" />
-              <p className="text-base font-bold text-ink">{t.proCard.title}</p>
-              <p className="mt-1 text-sm text-muted">{t.proCard.body}</p>
-              <Button variant="primary" size="sm" onClick={openPaywall} className="mt-4 w-full">
+              <p className="pr-6 text-sm font-semibold text-ink">{t.proCard.title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{t.proCard.body}</p>
+              <Button variant="primary" size="sm" onClick={openPaywall} className="mt-3.5 w-full">
                 {t.proCard.cta}
               </Button>
             </>

@@ -66,30 +66,30 @@ interface GoalOption {
 const GOAL_OPTIONS: readonly GoalOption[] = [
   {
     id: "lose",
-    label: "Схуднення & Спалювання жиру",
+    label: "Схуднення та рельєф",
     badge: "Дефіцит −20%",
-    desc: "Зменшити відсоток підшкірного жиру без втрати м'язової маси та уповільнення метаболізму.",
+    desc: "Поступове зниження відсотка жиру зі збереженням м'язової маси.",
     icon: Flame,
-    accent: "text-rose-500",
-    badgeBg: "bg-rose-500/10 text-rose-500",
+    accent: "text-ink",
+    badgeBg: "bg-raised text-ink ring-1 ring-line",
   },
   {
     id: "maintain",
-    label: "Підтримка форми & Баланс",
+    label: "Підтримка форми",
     badge: "Баланс 100%",
-    desc: "Зберегти поточну вагу, покращити якість тіла, тонус, здоров'я та мати високий рівень енергії.",
+    desc: "Стабільна вага, контроль якості раціону та рівний рівень енергії.",
     icon: Scale,
-    accent: "text-emerald-500",
-    badgeBg: "bg-emerald-500/10 text-emerald-500",
+    accent: "text-ink",
+    badgeBg: "bg-raised text-ink ring-1 ring-line",
   },
   {
     id: "gain",
     label: "Набір м'язової маси",
     badge: "Профіцит +10%",
-    desc: "Збільшити м'язи, силу та витривалість завдяки контрольованому профіциту та високому білку.",
+    desc: "Контрольований профіцит калорій і підвищений білок для росту сили.",
     icon: Dumbbell,
-    accent: "text-violet-500",
-    badgeBg: "bg-violet-500/10 text-violet-500",
+    accent: "text-ink",
+    badgeBg: "bg-raised text-ink ring-1 ring-line",
   },
 ];
 
@@ -146,10 +146,10 @@ function evaluateBmi(weightKg: number, heightCm: number): {
 } {
   const heightM = Math.max(1.2, heightCm / 100);
   const bmi = Math.round((weightKg / (heightM * heightM)) * 10) / 10;
-  if (bmi < 18.5) return { bmi, label: "Дефіцит маси", color: "text-amber-500" };
-  if (bmi < 25) return { bmi, label: "Нормальна маса", color: "text-emerald-500" };
-  if (bmi < 30) return { bmi, label: "Помірний надлишок", color: "text-amber-500" };
-  return { bmi, label: "Високий ІМТ", color: "text-rose-500" };
+  if (bmi < 18.5) return { bmi, label: "Дефіцит маси", color: "text-warning" };
+  if (bmi < 25) return { bmi, label: "Нормальна маса", color: "text-ink" };
+  if (bmi < 30) return { bmi, label: "Помірний надлишок", color: "text-warning" };
+  return { bmi, label: "Високий ІМТ", color: "text-danger" };
 }
 
 function saveAccount(email: string, password: string, profile: UserProfile): void {
@@ -569,7 +569,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
             </div>
 
             {errorText ? (
-              <div className="rounded-2xl bg-rose-500/10 px-4 py-3 text-xs font-bold text-rose-500 ring-1 ring-rose-500/20">
+              <div className="rounded-xl bg-danger/10 px-4 py-3 text-xs font-semibold text-danger ring-1 ring-danger/25">
                 {errorText}
               </div>
             ) : null}
@@ -1003,7 +1003,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
               <div className="flex flex-col gap-5">
                 <div className="rounded-3xl bg-brand-soft/80 p-6 ring-1 ring-brand-strong/20">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-strong px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-brand-strong px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-on-brand">
                       <CheckCircle2 className="size-3" aria-hidden="true" />
                       План сформовано
                     </span>
@@ -1119,7 +1119,7 @@ export function OnboardingGateScreen({ onComplete }: { onComplete: () => void })
             </div>
 
             {errorText ? (
-              <div className="rounded-2xl bg-rose-500/10 px-4 py-3 text-xs font-bold text-rose-500 ring-1 ring-rose-500/20">
+              <div className="rounded-xl bg-danger/10 px-4 py-3 text-xs font-semibold text-danger ring-1 ring-danger/25">
                 {errorText}
               </div>
             ) : null}

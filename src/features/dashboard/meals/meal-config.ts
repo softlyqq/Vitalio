@@ -11,10 +11,10 @@ export interface MealConfig {
 }
 
 export const MEAL_CONFIG: readonly MealConfig[] = [
-  { type: "breakfast", icon: Coffee, share: 0.25, tint: "bg-fat-soft text-fat" },
-  { type: "lunch", icon: UtensilsCrossed, share: 0.35, tint: "bg-brand-soft text-brand-strong" },
-  { type: "dinner", icon: Moon, share: 0.3, tint: "bg-protein-soft text-protein" },
-  { type: "snack", icon: Apple, share: 0.1, tint: "bg-carbs-soft text-carbs" },
+  { type: "breakfast", icon: Coffee, share: 0.25, tint: "bg-surface text-ink ring-1 ring-line" },
+  { type: "lunch", icon: UtensilsCrossed, share: 0.35, tint: "bg-surface text-ink ring-1 ring-line" },
+  { type: "dinner", icon: Moon, share: 0.3, tint: "bg-surface text-ink ring-1 ring-line" },
+  { type: "snack", icon: Apple, share: 0.1, tint: "bg-surface text-ink ring-1 ring-line" },
 ];
 
 /** Прийом їжі за замовчуванням залежно від години доби. */

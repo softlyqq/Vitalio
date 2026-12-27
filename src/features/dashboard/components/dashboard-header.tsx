@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, UserPlus } from "lucide-react";
+import { SlidersHorizontal, UserPlus } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useDateFormatters } from "@/hooks/use-formatters";
@@ -29,15 +29,17 @@ export function DashboardHeader({ name, date }: DashboardHeaderProps) {
   const greeting = t.greeting[greetingKey(new Date().getHours())];
 
   const isGuest = !authEmail && (!name || name === "Користувач" || name === "Дмитро");
-  const headline = isGuest ? `${greeting}! Вітаємо у Vitalio` : `${greeting}, ${name}`;
+  const headline = isGuest ? greeting : `${greeting}, ${name}`;
 
   return (
     <header className="flex items-center justify-between gap-4">
       <div className="flex min-w-0 items-center gap-3">
         <LogoMark className="md:hidden" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-muted">{format.full(date)}</p>
-          <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">
+          <p className="truncate text-xs font-medium uppercase tracking-wider text-muted">
+            {format.full(date)}
+          </p>
+          <h1 className="mt-0.5 truncate text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
             {headline}
           </h1>
         </div>
@@ -46,23 +48,22 @@ export function DashboardHeader({ name, date }: DashboardHeaderProps) {
         <button
           type="button"
           onClick={openWelcomeModal}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-bold text-ink shadow-card ring-1 ring-line transition-colors hover:bg-raised"
-          title="Опитування цілей та персональний розрахунок норми КБЖУ"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-surface px-3 text-xs font-medium text-ink ring-1 ring-line transition-colors hover:bg-raised"
+          title="Параметри тіла та розрахунок норми КБЖУ"
         >
-          <Sparkles className="size-4 text-brand-strong" aria-hidden="true" />
-          <span className="hidden sm:inline">Опитування цілей</span>
-          <span className="sm:hidden">Ціль</span>
+          <SlidersHorizontal className="size-3.5 text-muted" aria-hidden="true" />
+          <span className="hidden sm:inline">Ціль</span>
         </button>
 
         {!authEmail ? (
           <button
             type="button"
             onClick={() => openAuthModal("register")}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-surface px-3.5 text-xs font-bold text-ink shadow-card ring-1 ring-line transition-colors hover:bg-raised"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand-strong px-3.5 text-xs font-semibold text-on-brand transition-opacity hover:opacity-90"
           >
-            <UserPlus className="size-4 text-brand-strong" aria-hidden="true" />
-            <span className="hidden sm:inline">Реєстрація / Вхід</span>
-            <span className="sm:hidden">Увійти</span>
+            <UserPlus className="size-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Увійти</span>
+            <span className="sm:hidden">Вхід</span>
           </button>
         ) : null}
         <ThemeToggle />

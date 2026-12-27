@@ -1,7 +1,7 @@
 {
-  "name": "Vitalio — калорії без нудьги",
+  "name": "Vitalio — контроль калорій та БЖВ",
   "short_name": "Vitalio",
-  "description": "Калорії, БЖВ, вода та прогрес в одному місці.",
+  "description": "Точний облік калорій, БЖВ, води та прогресу.",
   "lang": "uk",
   "dir": "ltr",
   "id": "/",
@@ -9,8 +9,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#121416",
-  "theme_color": "#047857",
+  "background_color": "#050505",
+  "theme_color": "#050505",
   "categories": ["health", "fitness", "lifestyle"],
   "icons": [
     { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

@@ -18,7 +18,7 @@ interface ThemeContextValue {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = "vitalio:theme:v1";
+const STORAGE_KEY = "vitalio:theme:v2";
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: "dark",
@@ -33,9 +33,8 @@ function readClientTheme(): ThemeMode {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === "light" || stored === "dark") return stored;
-    if (window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
   } catch {
-    // Якщо localStorage недоступний — повертаємо темну тему.
+    // Якщо localStorage недоступний — повертаємо чорну тему.
   }
   return "dark";
 }
