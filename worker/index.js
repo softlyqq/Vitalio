@@ -1,4 +1,5 @@
-const GEMINI_MODEL = "gemini-2.5-flash";
+const PRIMARY_MODEL = "gemini-2.5-pro";
+const FALLBACK_MODEL = "gemini-2.5-flash";
 const MAX_BODY_BYTES = 8 * 1024 * 1024; // 8 MB (достатньо для фото тарілки з телефону)
 
 function jsonResponse(body, status = 200) {
@@ -9,6 +10,26 @@ function jsonResponse(body, status = 200) {
       "Cache-Control": "no-store",
     },
   });
+}
+
+async function callGeminiModel(model, apiKey, payload) {
+  const upstream = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...(payload.systemInstruction ? { systemInstruction: payload.systemInstruction } : {}),
+        contents: payload.contents,
+        generationConfig: payload.generationConfig ?? {
+          responseMimeType: "application/json",
+          temperature: 0.3,
+        },
+      }),
+    },
+  );
+  const text = await upstream.text();
+  return { status: upstream.status, ok: upstream.ok, text };
 }
 
 const worker = {
@@ -52,25 +73,31 @@ const worker = {
         return jsonResponse({ error: "Порожній запит до AI." }, 400);
       }
 
-      try {
-        const upstream = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey.trim())}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: payload.contents,
-              generationConfig: payload.generationConfig ?? {
-                responseMimeType: "application/json",
-                temperature: 0.25,
-              },
-            }),
-          },
-        );
+      const cleanKey = apiKey.trim();
+      const configuredPrimary =
+        typeof env?.GEMINI_MODEL === "string" && env.GEMINI_MODEL.trim()
+          ? env.GEMINI_MODEL.trim()
+          : PRIMARY_MODEL;
+      const requestedModel =
+        payload.tier === "fast" ? FALLBACK_MODEL : configuredPrimary;
 
-        const text = await upstream.text();
-        return new Response(text, {
-          status: upstream.status,
+      try {
+        let result = await callGeminiModel(requestedModel, cleanKey, payload);
+
+        // Якщо старша модель вперлася в ліміт/таймаут (429/500/503/404) — автоматично підхоплюємо Flash
+        if (
+          !result.ok &&
+          requestedModel !== FALLBACK_MODEL &&
+          (result.status === 429 ||
+            result.status === 500 ||
+            result.status === 503 ||
+            result.status === 404)
+        ) {
+          result = await callGeminiModel(FALLBACK_MODEL, cleanKey, payload);
+        }
+
+        return new Response(result.text, {
+          status: result.status,
           headers: {
             "Content-Type": "application/json; charset=utf-8",
             "Cache-Control": "no-store",

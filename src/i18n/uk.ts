@@ -33,6 +33,7 @@ export const uk = {
     label: "Головна навігація",
     home: "Головна",
     diary: "Щоденник",
+    chat: "AI Чат",
     add: "Додати їжу",
     progress: "Прогрес",
     profile: "Профіль",

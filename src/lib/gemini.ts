@@ -35,8 +35,10 @@ function clamp(value: number, min: number, max: number): number {
  * Ключ Gemini зберігається лише на сервері та повністю прихований від користувачів.
  */
 export async function callVitalioAi(body: {
+  systemInstruction?: Record<string, unknown>;
   contents: Array<Record<string, unknown>>;
   generationConfig?: Record<string, unknown>;
+  tier?: "pro" | "fast";
 }): Promise<string> {
   const response = await fetch("/api/ai/generate", {
     method: "POST",

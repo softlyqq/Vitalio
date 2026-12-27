@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Toaster } from "@/components/ui/toaster";
+import { AiChatScreen } from "@/features/chat/ai-chat-screen";
 import { DashboardScreen } from "@/features/dashboard/dashboard-screen";
 import { DiaryScreen } from "@/features/diary/diary-screen";
 import { AddFoodSheet } from "@/features/food-log/add-food-sheet";
@@ -112,6 +113,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <main className="mx-auto w-full max-w-5xl px-4 pb-[calc(7.5rem+var(--safe-bottom))] pt-[calc(1rem+var(--safe-top))] md:px-8 md:pb-14 md:pt-8">
         {activeTab === "home" ? <DashboardScreen /> : null}
         {activeTab === "diary" ? <DiaryScreen /> : null}
+        {activeTab === "chat" ? <AiChatScreen /> : null}
         {activeTab === "progress" ? <ProgressScreen /> : null}
         {activeTab === "profile" ? <ProfileScreen /> : null}
         <div className="hidden">{children}</div>

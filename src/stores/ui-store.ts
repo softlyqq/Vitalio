@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import type { DailyTargets, ISODate, MealType } from "@/types/domain";
 
-export type AppTab = "home" | "diary" | "progress" | "profile";
+export type AppTab = "home" | "diary" | "chat" | "progress" | "profile";
 
 export type DiarySubTab = "meals" | "coach" | "pot" | "prep";
 
@@ -92,12 +92,14 @@ let toastId = 0;
 export const TAB_TO_PATH: Record<AppTab, string> = {
   home: "/",
   diary: "/diary",
+  chat: "/chat",
   progress: "/progress",
   profile: "/profile",
 };
 
 export function pathToTab(pathname: string): AppTab {
   if (pathname.startsWith("/diary")) return "diary";
+  if (pathname.startsWith("/chat")) return "chat";
   if (pathname.startsWith("/progress")) return "progress";
   if (pathname.startsWith("/profile")) return "profile";
   return "home";
