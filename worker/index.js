@@ -1,5 +1,13 @@
-const PRIMARY_MODEL = "gemini-2.5-pro";
-const FALLBACK_MODEL = "gemini-2.5-flash";
+// Каскад моделей від найпотужнішої до найшвидшої (автоматичний фолбек, якщо старша модель недоступна або вперлася в ліміт)
+const MODEL_CASCADE = [
+  "gemini-3.5-pro",
+  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
+];
+const FAST_MODEL_CASCADE = [
+  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
+];
 const MAX_BODY_BYTES = 8 * 1024 * 1024; // 8 MB (достатньо для фото тарілки з телефону)
 
 function jsonResponse(body, status = 200) {
@@ -74,30 +82,39 @@ const worker = {
       }
 
       const cleanKey = apiKey.trim();
-      const configuredPrimary =
+      const envModel =
         typeof env?.GEMINI_MODEL === "string" && env.GEMINI_MODEL.trim()
           ? env.GEMINI_MODEL.trim()
-          : PRIMARY_MODEL;
-      const requestedModel =
-        payload.tier === "fast" ? FALLBACK_MODEL : configuredPrimary;
+          : null;
+
+      const baseCascade = payload.tier === "fast" ? FAST_MODEL_CASCADE : MODEL_CASCADE;
+      const modelsToTry = envModel
+        ? [envModel, ...baseCascade.filter((m) => m !== envModel)]
+        : baseCascade;
 
       try {
-        let result = await callGeminiModel(requestedModel, cleanKey, payload);
-
-        // Якщо старша модель вперлася в ліміт/таймаут (429/500/503/404) — автоматично підхоплюємо Flash
-        if (
-          !result.ok &&
-          requestedModel !== FALLBACK_MODEL &&
-          (result.status === 429 ||
-            result.status === 500 ||
-            result.status === 503 ||
-            result.status === 404)
-        ) {
-          result = await callGeminiModel(FALLBACK_MODEL, cleanKey, payload);
+        let lastResult = null;
+        for (const model of modelsToTry) {
+          const result = await callGeminiModel(model, cleanKey, payload);
+          lastResult = result;
+          if (result.ok) {
+            return new Response(result.text, {
+              status: result.status,
+              headers: {
+                "Content-Type": "application/json; charset=utf-8",
+                "Cache-Control": "no-store",
+                "X-Vitalio-Model": model,
+              },
+            });
+          }
+          // Якщо ключ невірний (401/403) — немає сенсу пробувати інші моделі
+          if (result.status === 401 || result.status === 403) {
+            break;
+          }
         }
 
-        return new Response(result.text, {
-          status: result.status,
+        return new Response(lastResult?.text ?? JSON.stringify({ error: "AI недоступний" }), {
+          status: lastResult?.status ?? 502,
           headers: {
             "Content-Type": "application/json; charset=utf-8",
             "Cache-Control": "no-store",
